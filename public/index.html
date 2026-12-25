@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芸人人生</title>
+<meta name="description" content="相方と二人、養成所から始まる10年間。ネタを作り、ギャグを磨き、賞レースの頂点を目指すお笑い芸人の人生シミュレーションゲーム。">
+<meta property="og:title" content="芸人人生">
+<meta property="og:description" content="相方と二人、養成所から始まる10年間。ネタを作り、ギャグを磨き、賞レースの頂点を目指すお笑い芸人の人生シミュレーションゲーム。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#7d0c1e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3162b'/%3E%3Crect x='11' y='4' width='10' height='16' rx='5' fill='%23ffd02b'/%3E%3Cpath d='M16 20v8M10 28h12' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="claude:search" content="お笑い芸人の10年間を体験する人生シミュレーションゲーム。相方を選んでコンビを組み、ボケを選ぶか自分で書いて漫才を組み立て、稽古やバイトをやりくりし、年末の賞レース優勝を目指す。自分の持ちギャグや一発芸、キャラ、代表作も育てられる。相方ごとの物語、優勝後の冠番組や弟子の育成もある。舞台ではボケ役は溜めて放ち、ツッコミ役は間を合わせる。赤い緞帳とセンターマイクのイラスト。育成ゲーム、comedian life simulator。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--red:#b3162b;--deep:#7d0c1e;--ink:#24100f;--paper:#fffdf8;--soft:#f3e7dc;--yel:#ffd02b;--teal:#0b6f78;--mute:#6b5450}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:var(--deep)}
+body{margin:0;min-height:100%;color:var(--ink);font:500 16px/1.6 "Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;background:repeating-linear-gradient(90deg,#7d0c1e 0,#b3162b 22px,#c92038 34px,#b3162b 46px,#7d0c1e 68px);overflow-x:clip}
+h1,h2,h3,.d{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.2;margin:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.game{max-width:560px;margin:0 auto;min-height:100vh;background:var(--paper);display:flex;flex-direction:column;box-shadow:0 0 40px #3a040d}
+#scene{position:relative;background:#2a1518;line-height:0;overflow:hidden}
+#scene svg{width:100%;height:auto;display:block}
+#top{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:6px 14px;font-size:14px;min-height:44px}
+#top b{font-weight:900}
+#top button{background:none;border:0;color:#fff;text-decoration:underline;padding:0 6px;font-size:14px}
+.pop{position:absolute;left:0;right:0;top:8%;text-align:center;font:400 clamp(34px,11vw,60px)/1.1 "Dela Gothic One",sans-serif;color:var(--yel);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;animation:pop .45s ease-out;pointer-events:none}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg)}60%{transform:scale(1.15) rotate(3deg)}100%{transform:none}}
+.pop.long{font-size:clamp(23px,6.4vw,36px);padding:0 14px;top:4%}
+.hop{animation:hop .32s ease-in-out 3}
+@keyframes hop{50%{transform:translateY(-7px)}}
+@media(min-width:920px){.game{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-rows:auto 1fr}#top{grid-column:1/-1}#scene{background:var(--deep);display:flex;align-items:center}}
+#panel{padding:16px 16px 28px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:40px;line-height:1.08}
+h2{font-size:23px}
+.lead{font-size:16px}.small{font-size:14px;color:var(--mute)}
+.go{background:var(--red);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-weight:900;font-size:18px;width:100%;box-shadow:0 4px 0 var(--deep)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+.sub{background:var(--soft);border:0;border-radius:8px;padding:10px 14px;font-weight:700;width:100%}
+.nums{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.nums .d{font-size:27px}.nums span{font-size:14px;font-weight:700;color:var(--mute)}
+.minus{color:var(--red)}
+.st{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.st div{display:grid;grid-template-columns:3.2em 1fr 2em;gap:6px;align-items:center;font-size:14px;font-weight:700}
+.st i{height:9px;border-radius:5px;background:var(--soft);overflow:hidden}
+.st i b{display:block;height:100%;background:var(--teal);transition:width .4s}
+.st .low b{background:var(--red)}
+.st em{font-style:normal;text-align:right}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button,.pick button{background:var(--soft);border:0;border-radius:8px;text-align:left;padding:10px 12px;line-height:1.35}
+.acts button:first-child{background:var(--yel)}
+.acts b,.pick b{display:block;font-weight:900;font-size:17px}
+.acts small,.pick small{font-size:13px;color:var(--mute);display:block}
+.acts button:first-child small{color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.pick{display:grid;gap:8px}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}
+.pick .on{background:var(--teal);color:#fff}.pick .on small{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-weight:900;font-size:15px;padding:3px 10px;border-radius:5px;background:#d6ecec;color:#07474d}
+.chips .bad{background:#fbdcdc;color:#8a0f22}
+.log{border-top:2px solid var(--soft);padding-top:10px;font-size:15px}
+label{font-weight:900;display:grid;gap:4px}
+input{height:48px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;background:#fff;width:100%;font-size:17px;font-weight:700}
+.line{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:18px;font-weight:700;line-height:1.5}
+.line span{background:var(--ink);color:#fff;border-radius:5px;padding:1px 8px;font-size:14px;margin-top:3px;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line.b span{background:var(--teal)}.line.t span{background:var(--red)}
+.talk{min-height:176px;display:grid;gap:10px;align-content:start}
+.meter{height:38px;border-radius:8px;background:var(--ink);position:relative;overflow:hidden}
+.meter u{position:absolute;top:0;bottom:0;background:#c98a17}
+.meter u+u{background:var(--yel)}
+.meter s{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:#fff;left:0}
+.meter i{position:absolute;left:0;top:26%;height:48%;width:0;background:#fff;border-radius:0 5px 5px 0;box-shadow:0 0 0 2px var(--ink)}
+.hold{min-height:72px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.next p{color:var(--mute)}
+.made{display:grid;gap:6px}.made .line{font-size:15px}
+.pick .own{background:none;border:2px dashed var(--teal)}
+.gagc{background:var(--soft);border-radius:8px;padding:12px;display:grid;gap:8px}.gagc .st i{background:#fff}.gagc .pick button{background:#fff}
+.lesson{background:var(--teal);color:#fff;border-radius:8px;padding:12px 14px;font-size:15px}.lesson b{font-weight:900;font-size:16px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:900;cursor:pointer;text-decoration:underline}
+.pick strong{font-size:16px;color:var(--ink)}
+.hist{list-style:none;margin:0;padding:0;font-size:15px}
+.hist li{display:grid;grid-template-columns:4.2em 1fr;padding:5px 0;border-top:1px solid var(--soft)}
+.hist b{font-weight:900}
+.jud{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.jud div{background:var(--ink);color:#fff;border-radius:6px;padding:8px 2px;font-size:13px}
+.jud .d{display:block;font-size:24px;color:var(--yel)}
+.rank{display:grid;gap:6px}
+.rank div{display:flex;justify-content:space-between;background:var(--soft);border-radius:6px;padding:8px 12px;font-weight:700}
+.rank .made{display:grid;background:none;padding:0 12px 8px;font-size:14px;font-weight:500;gap:2px}
+.rank .me{background:var(--yel);font-weight:900}
+</style>
+<main class="game">
+<div id="top"></div>
+<div id="scene"></div>
+<section id="panel" aria-live="polite"></section>
+</main>
+<script>
+/* ───────── ネタのデータ:題材ごとに [フリ, [ボケ, ツッコミ, 笑いの型]×3]。型は 0ベタ 1シュール 2勢い ───────── */
+const TOPICS={
+ コンビニ:[
+  ['コンビニで、お弁当買いたいんだけど',['こちら温めますか、それとも励ましますか?','弁当を励ますな!俺を励ませ!',1],['お箸は何膳…あ、お一人ですね','決めつけるな!合ってるけど!',0],['へいらっしゃい!今朝とれた唐揚げだよ!','市場か!唐揚げは朝とれない!',2]],
+  ['あ、レジ袋ください',['有料ですが、無料の私もご一緒にいかがですか?','店員付いてくんの!?荷物増えてるじゃん!',2],['大きさは、小、中、思い出、とございます','思い出には弁当入らないんだよ!',1],['3円です。分割もできます','1回1円!?一括で払わせろ!',0]],
+  ['で、お釣りをもらって帰るだろ',['こちら1円と、私からの手紙です','重い!1円のついでに渡す量じゃない!',1],['1万円お預かりします。永遠に','返せ!それはただの強盗だよ!',0],['お釣りだけに…釣ってください!(竿を渡す)','長い!後ろのお客さんに引っかかってる!',2]]],
+ デート:[
+  ['初デートは第一印象が大事だよ',['だから待ち合わせの3日前から立ってた','第一印象、遭難者だよ!',1],['だからおしゃれした。成人式の袴で','一生に一度のやつを使うな!',0],['だから全力で走っていった!止まれなかった!','通り過ぎてる!彼女、風しか感じてない!',2]],
+  ['さりげなく車道側を歩くとかさ',['うん。車道を歩いた','側!車道「側」!クラクションすごかったろ!',0],['うん。気づいたら車側だった','運転してるじゃん!彼女どこだよ!',1],['任せて!車を全部止めてきた!','さりげなく!警察も来るわ!',2]],
+  ['別れ際に「また会いたい」って言えた?',['言えた。改札の駅員さんに','駅員は明日もいるよ!',0],['言えた。彼女が帰った2時間後に','無人のホームに告白してる!',1],['言えた!ホームの反対側から!7回!','電車待ってる全員が返事に困ってる!',2]]],
+ 面接:[
+  ['では、あなたの長所と短所は?',['長所は短所がないところ。短所はすぐ嘘をつくところです','一息で全部崩れた!',0],['長所は右、短所は左です','靴の話してる?中身の話をして!',1],['長所は声です!!!短所も声です!!!','うるさい!両方いま分かった!',2]],
+  ['前の会社はどちらですか?',['御社です','辞めた会社に来るな!気まずいだろ!',0],['ここから見えます。あ、いま電気が消えました','つぶれたてだ!見届けなくていいよ!',1],['前の会社はあちらです!社長、手を振って!','連れてくるな!なんで仲いいんだよ!',2]],
+  ['最後に何か質問はありますか?',['今の、手応えどうでした?','こっちに聞くな!ゼロだよ!',0],['そのペン、ずっと何を描いてるんですか','似顔絵だよ!見るな!似てないから!',1],['では第1問!御社の創業は何年でしょう!','クイズ始めるな!…え、何年だっけ!?',2]]],
+ 病院:[
+  ['先生、夜ぜんぜん眠れないんです',['では昼は眠れる、と。コウモリですね','診断が動物なんだよ!',1],['奇遇ですね。私もです','共感で終わるな!治してくれ!',0],['では今から子守歌を!看護師さん、太鼓!','起きるわ!なんで太鼓なんだよ!',2]],
+  ['注射って、痛いですか?',['大丈夫です。私は痛くありません','あんたの話は聞いてない!',0],['注射に聞いてみますね。…黙ってます','黙ってるのが一番怖いんだよ!',1],['痛くないです!3、2、1、頑張れ私!','自分を応援してる!初めてなの!?',2]],
+  ['お薬は出ますか?',['出ます。当たりが出たらもう一袋','駄菓子か!当たりたくないわ!',0],['昔は出ました。今は後進に譲っています','薬が引退してる!現役を出して!',1],['出ます!それでは登場していただきましょう!','歌番組か!粉薬が階段降りてこない!',2]]],
+ 桃太郎:[
+  ['おばあさんが川で洗濯をしていると…',['洗濯機が流れてきました','もう川いらない!物語が終わる!',0],['川のほうが先に帰りました','置いていかれた!おばあさん、干上がってる!',1],['どんぶらこ!どんぶらこ!おばあさんが!','おばあさんが流れてる!誰か助けて!',2]],
+  ['きびだんごを一つくださいな',['ただいま40分待ちです','人気店になってる!鬼ヶ島行けよ!',0],['あげたいけど、これ、私なんです','お前がだんごなの!?じゃあ桃は誰!?',1],['一つと言わず全部!ほら!食え!食え!','犬が苦しそう!鬼より先に犬がやられる!',2]],
+  ['ついに鬼ヶ島に着いたぞ!',['定休日でした','鬼に休みあるの!?いい職場だな!',0],['鬼も、鬼ヶ島を探していました','迷子だ!一緒に地図見てる場合か!',1],['出てこい鬼!…お母さん!?','急展開!桃から生まれた意味どうなる!',2]]],
+ カラオケ:[
+  ['カラオケ行ったら、まず何から入る?',['非常口の確認から','真面目!避難訓練か!',0],['となりの部屋に入る','知らない人の2曲目だよ!出てこい!',1],['扉を蹴破って入る!動くな!歌え!','突入だよ!店員さん両手上げてる!',2]],
+  ['採点やったんだろ?何点だった?',['「検討します」って出た','機械に気を遣われてる!',1],['3点。拍手の音のほうが高かった','拍手に負けるな!機械の音だよ!',0],['100点!100点!俺が隣で叫んだ!','自己申告だ!機械の画面を見ろ!',2]],
+  ['最後はみんなで盛り上がる曲でさ',['蛍の光','閉店するな!あと20分あるわ!',0],['前奏だけの曲を入れた。8分ある','みんなマイク持って立ち尽くしてる!',1],['全員で肩組んで!店の外まで!そのまま駅へ!','会計しろ!マイク持ったまま電車乗るな!',2]]],
+ 実家:[
+  ['実家のお母さん、元気なの?',['元気。先月から俺の部屋で民宿やってる','お前の部屋に他人が泊まってる!',0],['元気。最近、母が二人いる日がある','怖い!どっちが元気なほうだよ!',1],['元気!いま客席の3列目で立ってる!','見せるな!お母さん、座ってください!',2]],
+  ['お父さん、無口なんだっけ',['無口。留守電が全部、深呼吸','怖い怖い!せめて名乗れ!',1],['無口。でも寝言はすごくしゃべる','昼に言え!夜中に家族会議するな!',0],['無口!だから全部、踊りで伝えてくる!','しゃべったほうが早い!父さん汗だくだよ!',2]],
+  ['実家の犬は覚えててくれた?',['名刺交換からだった','初対面扱い!犬が名刺持ってるの!?',1],['しっぽ振ってた。後ろの宅配の人に','配達員に負けてる!帰る回数を増やせ!',0],['覚えてた!飛びついてきた!牛だった!','犬の話をしろ!よく生きてたな!',2]]],
+ 宇宙人:[
+  ['もし宇宙人が来たらどうする?',['まず靴を脱いでもらう','地球は土足でいいんだよ!',0],['「大きくなったね」って言う','親戚か!前にいつ会ったんだよ!',1],['先に叫ぶ!ワレワレハ!地球人ダ!','こっちが言うのか!向こうが引いてる!',2]],
+  ['ワレワレハ、宇宙人ダ',['何名様ですか?','「ワレワレ」の人数を聞くな!席に通すな!',0],['私も昔は、そうでした','卒業できるの!?今は何なんだよ!',1],['声が小さい!もう一回!ワレワレハー!?','あおるな!宇宙人が照れてるだろ!',2]],
+  ['地球を侵略しに来たんだぞ!',['では、こちらの欄に印鑑を','侵略が書類で止まってる!',0],['すみません、もう一組いらしてまして','侵略がかぶってる!譲り合わなくていい!',1],['待ってました!おーい、みんな!主役が来たぞ!','歓迎会を始めるな!たすきを掛けるな!',2]]]};
+const TYPES=['ベタ','シュール','勢い'];
+const STYLES={しゃべくり:'3つの型を全部入れると構成ボーナス',漫才コント:'最後を「勢い」で締めると構成ボーナス',システム:'3つとも同じ型でそろえると構成ボーナス'};
+const comp=(ty,si)=>si==0?new Set(ty).size==3:si==1?ty[2]==2:new Set(ty).size==1;
+const TASTE={under:1,hall:0,tv:2};
+/* 見せ方ごとの出だしと、ツッコミの後のひとこと(b=ボケ t=ツッコミ) */
+const OPEN=[t=>['b',`最近、${t}のことばっかり考えちゃって`],t=>['t',`俺ちょっと「${t}」やってみたいから、付き合ってよ`],t=>['b',`${t}のこと、3回だけ聞いて。3回で終わるから`]];
+const TAGS=[[['b','細かいなあ、君は'],['b','そこは人それぞれでしょ'],['b','でも、嫌いじゃないでしょ?']],[['t','ちゃんとやって!もう一回!'],['t','次こそ頼むぞ、本当に'],['t','もういい!俺が代わる!']],[['b','では、あと2回'],['b','では、あと1回'],['b','では、最初から']]];
+const FIT={コンビニ:[0,2,1],デート:[2,1,0],面接:[0,2,1],病院:[1,2,0],桃太郎:[0,1,2],カラオケ:[2,0,1],実家:[2,0,1],宇宙人:[1,0,2]};
+const PARTNERS=[
+ {k:'天才肌',n:'黒田ひらめ',d:'発想は抜群。遅刻も抜群',s:{idea:14,tech:2,charm:4,bond:-8},hair:1,c:'#2e4a8f'},
+ {k:'努力家',n:'真下コツコ',d:'毎日ネタ合わせしたい派',s:{idea:4,tech:14,charm:0,bond:4},hair:2,c:'#2f7d5b'},
+ {k:'人たらし',n:'愛川わたる',d:'なぜか先輩に好かれる',s:{idea:2,tech:2,charm:15,bond:2},hair:3,c:'#c4602a'},
+ {k:'幼なじみ',n:'古井ともや',d:'20年来の友だち。普通の人',s:{idea:3,tech:4,charm:3,bond:28},hair:0,c:'#6b4a86'}];
+const N1=['深夜','四畳半','終電','半熟','町内','はだし','夕立','給食','裏口','三丁目'],N2=['ペンギン','ロケット','ポスト','ナポリタン','将軍','すべり台','カーディガン','ラジカセ','ザリガニ','扇風機'];
+/* 出来事:c=発生条件、o=[選択肢, 効果, 結果] */
+const EVENTS=[
+ {t:'講師のダメ出し',x:'養成所の講師が言った。「君ら、何がしたいのか分からへん」',c:s=>s.year==1,o:[['メモを取る',{idea:5,hp:-4},'ノートが真っ黒になった。言い返せないのは、当たっていたからだ。'],['その場でもう一本やる',{charm:5,tech:1},'ウケなかったが、講師が初めてコンビ名を呼んでくれた。']]},
+ {t:'相方が来ない',x:'ネタ合わせの公園。約束から1時間、{p}が来ない。',o:[['きっちり怒る',{bond:-6,tech:4},'空気は最悪。でも稽古の集中力は過去一番だった。'],['笑って流す',{bond:6,hp:-2},'「ごめん、肉まん買ってきた」。冷めていたが、うまかった。']]},
+ {t:'先輩からの電話',x:'深夜0時。「今から飲むぞ。金はいらん」',o:[['すぐ行く',{hp:-12,charm:5,fame:1},'朝5時まで。先輩の失敗談は、どの教科書より役に立った。'],['丁重に断る',{hp:6},'布団は暖かかった。少しだけ、もったいない気もした。']]},
+ {t:'母からの電話',x:'「あんた、いつまでやるの」。責める声ではなかった。',o:[['もう少しだけ、と答える',{hp:8,charm:1},'「じゃあ、体だけは気をつけて」。翌週、米が届いた。'],['仕送りを頼む',{money:15,charm:-2},'振り込みの名義に、父の名前があった。']]},
+ {t:'バイト先の店長',x:'「そろそろ社員にならないか。ボーナスも出るよ」',c:s=>s.jobs>2,o:[['断る',{idea:3,bond:4},'店長は笑った。「じゃあ売れたら色紙な」'],['半年だけ受ける',{money:35,bond:-12,tech:-2},'通帳は潤った。{p}との予定は合わなくなった。']]},
+ {t:'短い動画が伸びた',x:'なんとなく上げた15秒の動画が、一晩で広まっている。',c:s=>s.year>1,o:[['毎日投稿する',{fame:7,hp:-14,idea:-1},'街で声をかけられた。「あの動画の人」と。'],['舞台に戻る',{tech:3,fame:2},'バズは3日で去った。漫才は残った。']]},
+ {t:'客席アンケート',x:'「二人の関係性が見えない」と、丁寧な字で書いてあった。',c:s=>s.lives>1,o:[['徹夜で読み返す',{idea:5,hp:-8},'名前のないその一枚が、ネタの作り方を変えた。'],['見なかったことにする',{hp:5},'よく眠れた。文字は、頭から消えなかった。']]},
+ {t:'相方の恋人',x:'{p}が照れながら紹介してきた。「俺のネタで笑ってくれるんだ」',o:[['心から祝う',{bond:9,money:-2},'三人で食べた焼き鳥は、少し高かった。'],['売れるまでは控えろと言う',{bond:-11,tech:3},'稽古の回数は増えた。会話は減った。']]},
+ {t:'同期が先に売れた',x:'養成所で最下位だった「火曜のペンギン係」が、テレビで笑っている。',c:s=>s.year>2,o:[['悔しさをネタ帳にぶつける',{idea:6,hp:-9},'午前4時。ようやく、自分で笑える一行が書けた。'],['楽屋へ祝いに行く',{charm:5,bond:2},'「お前らの方が面白いんだけどな」。目を見て言われた。']]},
+ {t:'ネタの方向性',x:'「もっと分かりやすくしよう」と{p}。あなたは今の形を変えたくない。',o:[['相方の案を試す',{bond:7,charm:3,idea:-1},'前列のおじいさんが、初めて声を出して笑った。'],['とことんぶつかる',{bond:-8,idea:6},'ファミレスで6時間。出た答えは、どちらの案でもなかった。']]},
+ {t:'古い衣装',x:'スーツの肘が抜けた。客席から見える位置だ。',o:[['そろいで仕立てる',{money:-9,charm:6},'鏡の前で二人、しばらく無言だった。悪くない。'],['自分で縫う',{tech:1,hp:-3},'縫い目をイジられて、一笑い取れた。']]},
+ {t:'放送作家の誘い',x:'「君らのネタ、一緒に触らせてくれない?」',c:s=>s.fame>12,o:[['お願いする',{idea:6,money:-4},'削られた。削られるほど、強くなった。'],['二人で作り続ける',{bond:7},'「俺らで行こう」。{p}がそう言うのは珍しかった。']]},
+ {t:'マイクが死んだ',x:'地方営業のステージ。漫才の途中で音響が全部落ちた。',c:s=>s.fame>18,o:[['生声で続ける',{charm:6,hp:-9,fame:2},'500人が耳を澄ませた。あの静けさは忘れられない。'],['復旧を待つ',{money:3},'20分後に再開。拍手は温かかったが、笑いは戻らなかった。']]},
+ {t:'相方だけの仕事',x:'{p}にだけ、番組のレギュラーの話が来た。',c:s=>s.fame>30,o:[['背中を押す',{bond:8,fame:4,money:8},'番組で{p}は、毎回コンビ名を口にした。'],['二人じゃないと嫌だ',{bond:-9,tech:4},'話は流れた。{p}は「いいよ」とだけ言った。']]},
+ {t:'引っ越しの相談',x:'不動産屋が言う。「芸人さんでも、今なら審査通りますよ」',c:s=>s.fame>35&&s.money>50,o:[['風呂付きに引っ越す',{money:-30,hp:25,charm:3},'湯船で、初めて「売れたのかも」と思った。'],['四畳半に残る',{idea:5},'壁の薄さが、まだネタをくれる。']]},
+ {t:'公園の観客',x:'公園でネタ合わせ中、小学生が一人、じっと見ている。',o:[['最後までやりきる',{charm:4,tech:2},'「2個目だけ、おもしろかった」。正確な批評だった。'],['感想を聞く',{idea:4},'「なんでこの人、怒ってるの?」。ツッコミの根本を問われた。']]}];
+EVENTS.push(
+ {t:'校庭で流行中',x:'近所の小学校で、{g}が流行っているらしい。校門の前で子どもに囲まれた。',c:s=>topGag(s)?.kn>=35,o:[['全力で一緒にやる',{fame:3,charm:2,hp:-10},'30人と同時にやった。先生にも怒られた。'],['手を振って立ち去る',{idea:3},'角を曲がったところで、こっそり小さくやってみた。']]},
+ {t:'ギャグだけの人',x:'番組の打ち合わせで言われた。「今日は{g}だけお願いします。漫才はいいので」',c:s=>topGag(s)?.kn>=60,o:[['求められたら、やる',{money:14,fame:3,bond:-7},'一日で14回やった。最後の一回が、一番ウケた。'],['漫才もやらせてほしいと頼む',{bond:9,tech:3,fame:-2},'もらえたのは90秒。{p}は、90秒のためにネタを書き直した。']]},
+ {t:'マネされた',x:'「火曜のペンギン係」が、舞台で{g}をマネして笑いを取っていた。',c:s=>topGag(s)?.kn>=25&&s.year>1,o:[['乱入して本家を見せる',{charm:3,fame:2,hp:-8},'楽屋から走った。その日の一番の拍手になった。'],['マネされて一人前だと笑う',{bond:4,charm:2},'「次から使用料とるからな」。同期は缶コーヒーをくれた。']]});
+/* キャラ:ty=得意な笑いの型 */
+const CHARA=[{n:'熱血',d:'「勢い」のボケが得意',ty:2,s:{hp:0,tech:3}},{n:'天然',d:'「シュール」なボケが得意',ty:1,s:{idea:3}},{n:'生真面目',d:'「ベタ」なボケが得意',ty:0,s:{tech:3}},{n:'ナルシスト',d:'持ちギャグが決まりやすい',ty:-1,s:{charm:6}}];
+const GAGS=[
+ {n:'ギャグ',d:'決めゼリフ。世間に広まりやすい',m:[-4,1,3],kn:1.4,ti:1,l:['はい、胃もたれ!','それ、昨日の俺!','よろしくどうぞ、冷蔵庫!','ただいま大家さん!','ちょっと待って、米炊けた!','ごめんね、階段!']},
+ {n:'一発芸',d:'体を張る。大ウケか大スベり',m:[-7,1,6],kn:1,ti:1,l:['溶けていくアイス','強風の日の洗濯物','開かない瓶と戦う人','着地に失敗した鳩','眠気に負ける監視員','満員電車のちくわ']},
+ {n:'モノマネ',d:'何度やっても飽きられにくい',m:[-4,1,3],kn:1,ti:.55,l:['閉まりかけの自動ドア','充電が切れる寸前のスマホ','夏の終わりのセミ','お湯が沸いたヤカン','電波の悪い天気予報','返事だけいい新人']}];
+const POSES=['両手を上げる','指をさす','変顔','飛行機','頭の上で丸'];
+const topGag=s=>[...(s.gags||[])].sort((a,b)=>b.kn-a.kn)[0];
+const gn=g=>g.k?`${GAGS[g.k].n}「${g.n}」`:`「${g.n}」`;
+const JUDGES=['座長','女優','作家','師匠','王者'];
+const RIVALS=['火曜のペンギン係','メロンと定規','東口バイパス','うわの空港','ブリキ町長','二階の池'];
+const KEYS={money:'お金',fame:'知名度',idea:'発想',tech:'技術',charm:'華',hp:'体力',bond:'相方仲',craft:'漫才魂'};
+const ROUNDS=['1回戦敗退','2回戦進出','3回戦進出','準々決勝進出','準決勝進出','決勝進出'],BARS=[31,41,51,60,69];
+const MON=['4–5月','6–7月','8–9月','10–11月','12–1月','2–3月'];
+
+/* ───────── 状態と計算 ───────── */
+const $=q=>document.querySelector(q),R=(a,b)=>a+Math.random()*(b-a),pickOne=a=>a[Math.floor(Math.random()*a.length)],cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v)),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+let S=null,D={me:'',combo:'',role:0,p:0,ch:0},view='title',sound=true;
+const KEY='geinin-life-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));s?.neta.forEach(n=>n.lines??=TOPICS[n.topic].map(f=>[f[0],...f[1]]));return migrate(s)}catch(e){return null}}
+const tasteHit=(ns,bg)=>{const a=ns.flatMap(n=>n.lines.map(l=>l[3]));return a.filter(t=>t==TASTE[bg]).length/a.length*3};
+const chHit=ns=>{const a=ns.flatMap(n=>n.lines.map(l=>l[3])),t=CHARA[S.ch??3].ty;return t<0?1:a.filter(x=>x==t).length/a.length*3};
+/* 持ちギャグ:lv=磨き kn=浸透度 ti=飽き。結果は 0スベり 1そこそこ 2大ウケ */
+function doGag(g,reach,h0){
+ const K=GAGS[g.k],p=.35+g.lv*.005+g.kn*.002-g.ti*.006+(S.ch==3?.12:0),x=Math.random(),h=h0??(x<p*.6?2:x<p+.2?1:0),old=g.kn;
+ g.kn=Math.round(cl(g.kn+reach*[.25,.7,1.2][h]*K.kn));g.lv=cl(g.lv+3);g.ti=cl(g.ti+24*K.ti);g.uses++;
+ S.usedGag=true;const e={craft:-30};if(g.who&&h==2)e.bond=2;if(g.k==1)e.hp=-3;let star=false;
+ if(!g.star&&g.kn>=60){g.star=star=true;e.fame=3;S.hist.push([S.year,`${g.who?pname()+'の':''}${gn(g)}が代名詞に`])}
+ return{h,m:K.m[h],up:g.kn-old,c:eff(e),star};
+}
+const gagFx=o=>`${o.star?'<p class="lead"><b>世間がこのギャグの名前で呼び始めた。代名詞の誕生です。</b></p>':''}<div class="chips"><span>浸透度 +${o.up}</span></div>${chips(o.c)}`;
+const living=()=>S.ch2?20:S.year==1?6:12;
+function newGame(){
+ W=G=null;
+ const p=PARTNERS[D.p],s=p.s;
+ S={me:D.me.trim()||'山田',combo:D.combo.trim()||randName(),role:D.role,p:D.p,year:1,turn:0,money:30,fame:0,idea:16+s.idea+(D.role==0?6:0),tech:16+s.tech+(D.role==1?6:0),charm:12+s.charm,hp:100,bond:50+s.bond,neta:[],gags:[],ch:null,known:{},seen:[],hist:[],lives:0,jobs:0,best:-1,wins:0,solo:0,log:`養成所の入学式。帰り道の公園で、${p.n}とコンビを組んだ。まずはネタを作ろう。`,over:null};
+ S.hist.push([1,`「${S.combo}」結成`]);S.skip=false;migrate(S);setCh(D.ch);
+}
+const setCh=v=>{S.ch=v;eff(CHARA[v].s)};
+const randName=()=>pickOne(N1)+pickOne(N2);
+const pname=()=>PARTNERS[S.p].n,fill=t=>t.replaceAll('{p}',pname()).replaceAll('{g}',topGag(S)?gn(topGag(S)):'持ちギャグ');
+function eff(e){
+ const out=[];
+ for(const k in e){let v=Math.round(e[k]);if(!v)continue;
+  if(v>0&&['idea','tech','charm'].includes(k)&&S[k]>70)v=Math.max(1,Math.round(v*.6));
+  const o=S[k];S[k]=k=='money'?o+v:cl(o+v);const d=Math.round(S[k]-o);if(d)out.push([k,d])}
+ return out;
+}
+const chips=a=>a.length?`<div class="chips">${a.map(([k,d])=>`<span class="${d<0?'bad':''}">${KEYS[k]} ${d>0?'+':'−'}${Math.abs(d)}${k=='money'?'万':''}</span>`).join('')}</div>`:'';
+function makeNeta(topic,si,lines){
+ const ty=lines.map(l=>l[3]),ok=comp(ty,si);
+ const f=FIT[topic][si];S.known[topic+si]=f;
+ const n={topic,si,lines,ok,q:Math.round(cl(14+(ok?6:0)+S.idea*.62+[-5,2,9][f]+R(-6,9),8,99)),done:30,fresh:100};
+ S.neta.push(n);
+ if(S.neta.length>6){const w=S.neta.slice(0,-1).filter(n=>!n.sig).sort((a,b)=>value(a)-value(b))[0];S.neta=S.neta.filter(x=>x!==w)}
+ return n;
+}
+const value=n=>n.q*.55+n.done*.2-(100-n.fresh)*.16+(n.sig?Math.min(8,n.sp)*.5:0);
+function power(ns){const v=ns.reduce((a,n)=>a+value(n),0)/ns.length;return v+S.tech*.17+S.charm*.12+(S.bond-50)*.05+S.craft*.025-(S.hp<30?6:0)}
+const finalScore=(ns,hits,bg)=>Math.round(cl((power(ns)+(tasteHit(ns,bg)-1)*1.8+chHit(ns)-1)*(hits.reduce((a,h)=>a+[.78,1,1.12][h],0)/hits.length)+R(-2,3)));
+function wear(ns,f){for(const n of ns){n.done=cl(n.done+12);n.fresh=cl(n.fresh-(n.sig?f/2:f));if(n.sig&&++n.sp==8)S.hist.push([S.year,`「${n.topic}」の漫才が十八番に`])}}
+const autoHit=()=>{const r=Math.random(),g=.12+S.tech*.004;return r<g?2:r<.82?1:0};
+const zoneW=()=>9+S.tech*.1+S.bond*.05;
+const rank=()=>S.fame>=80?'天下人':S.fame>=60?'売れっ子':S.fame>=35?'人気若手':S.fame>=10?'劇場メンバー':S.year==1?'養成所生':'地下芸人';
+const label=n=>`${n.topic}(${Object.keys(STYLES)[n.si]})`;
+const VENUE={
+ u:{n:'地下ライブ',bg:'under',m:.8,fee:()=>-1,hp:-10},
+ g:{n:'劇場の出番',bg:'hall',m:1.15,fee:s=>3+Math.round(s/14),hp:-12},
+ s:{n:'単独ライブ',bg:'hall',m:2,fee:s=>Math.round(S.fame*.5*(s/60)),hp:-28}};
+function liveResult(v,score){
+ const V=VENUE[v];S.lives++;
+ return eff({fame:cl((score-38)/9*V.m,-2,9),money:V.fee(score),charm:score>55?3:2,tech:2,hp:V.hp,bond:score>50?2:-2});
+}
+const roundOf=s=>BARS.filter(b=>s>=b).length;
+
+/* ───────── 絵 ───────── */
+function man(x,o){const {c,hair,face='n',flip=0,arm=0,tie='#ffd02b',pose=-1,ch=-1}=o;
+ const hs=['M-19 -108q-2-24 19-24t19 24q-6-10-19-10t-19 10z','M-22 -98q-8-34 14-36q10-10 22 0q14 6 8 36q-3-14-9-18q-14 6-26 0q-6 4-9 18z','M-21 -88q-5-44 21-44t21 44h-6v-18q-14-1-22-9q-3 8-8 9v18z','M-20 -104q-4-24 14-29q22-8 27 12q-2 8-3 16q-5-10-12-11q-14 1-20-2q-4 4-6 14z'][hair];
+ const eyes=pose==2?'<circle cx="-8" cy="-101" r="6.5" fill="#fff"/><circle cx="8" cy="-101" r="6.5" fill="#fff"/><circle cx="-5" cy="-99" r="2.4" fill="#24100f"/><circle cx="5" cy="-99" r="2.4" fill="#24100f"/>':face=='l'?'<path d="M-11-99q4-5 8 0M3-99q4-5 8 0" fill="none" stroke="#24100f" stroke-width="2.4" stroke-linecap="round"/>':face=='s'?'<path d="M-11-101l8 2M11-101l-8 2" stroke="#24100f" stroke-width="2.4" stroke-linecap="round"/><path d="M15-112q5 7 0 9q-5-2 0-9" fill="#7cc6e8"/>':'<circle cx="-7" cy="-99" r="2.5" fill="#24100f"/><circle cx="7" cy="-99" r="2.5" fill="#24100f"/>';
+ const mouth=pose==2?'<path d="M-10-90h20q-2 8-10 8t-10-8z" fill="#8a0f22"/><path d="M-3-86h9v9q-4 5-9 0z" fill="#ef7f8d"/>':face=='l'?'<path d="M-8-91h16q-1 10-8 10t-8-10z" fill="#8a0f22"/>':face=='s'?'<path d="M-5-86q5-4 10 0" fill="none" stroke="#24100f" stroke-width="2"/>':face=='t'?'<ellipse cy="-87" rx="5" ry="6" fill="#8a0f22"/>':'<path d="M-6-89q6 5 12 0" fill="none" stroke="#24100f" stroke-width="2" stroke-linecap="round"/>';
+ const hand=(a,b)=>`<circle cx="${a}" cy="${b}" r="6.5" fill="#f2c39d"/>`,sl=d=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const arms=pose==0?sl('M-18-69L-32-104M18-69L32-104')+hand(-35,-113)+hand(35,-113):pose==1?sl('M-19-70q-10 12-4 26M18-68L46-88')+hand(-20,-42)+hand(53,-93)+'<path d="M55-95l12-8" stroke="#f2c39d" stroke-width="5" stroke-linecap="round"/>':pose==2?sl('M-18-69L-34-80L-26-94M18-69L34-80L26-94')+hand(-22,-98)+hand(22,-98):pose==3?sl('M-18-69L-48-74M18-69L48-74')+hand(-56,-75)+hand(56,-75):pose==4?sl('M-18-69L-36-98L-12-126M18-69L36-98L12-126')+hand(-5,-130)+hand(5,-130):'';
+ const acc=['<path d="M-19-111q19-7 38 0v7q-19-7-38 0z" fill="#fff"/><path d="M-4-114h8v7h-8z" fill="#b3162b"/><path d="M-18-108l-13 4 3 5-6 5 16-5z" fill="#fff"/>','<path d="M0-124q-3-14 8-17q-2 9-5 17zM0-124q-9-8-13-3q5 5 12 5z" fill="#2a1a18"/>','<g fill="none" stroke="#24100f" stroke-width="2.2"><circle cx="-8" cy="-99" r="6.5"/><circle cx="8" cy="-99" r="6.5"/><path d="M-2-99h4"/></g>','<path d="M-13-58v14" stroke="#2f7d5b" stroke-width="2.5"/><circle cx="-13" cy="-61" r="6.5" fill="#ff5a76"/><path d="M-16-62q3-4 6 0q-3 5-6 0" fill="none" stroke="#8a0f22" stroke-width="1.6"/>'][ch]||'';
+ return `<g transform="translate(${x} 214) scale(${flip?-1:1} 1)"><ellipse cy="2" rx="32" ry="6" fill="#0005"/><g class="${o.hop?'hop':''}"><g ${pose==3?'transform="rotate(-9)"':''}>
+ <path d="M-15-36h13l-1 34h-11zM2-36h13l-1 34h-12z" fill="#241c22"/><path d="M-17-4h15v6h-18q0-5 3-6zM2-4h13q5 2 5 6h-18z" fill="#120c0e"/>
+ <path d="M-20-72q20-12 40 0l3 42h-46z" fill="${c}"/><path d="M6-77q9 2 14 5l3 42h-13z" fill="#0003"/>
+ <path d="M-8-77h16l-8 27z" fill="#fff"/><path d="M-3-74h6l2 16-5 7-5-7z" fill="${tie}"/>
+ ${pose>=0?'':`<path d="M-19-70q-10 12-8 30" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="-27" cy="-36" r="6" fill="#f2c39d"/>`}
+ ${pose>=0?'':arm?`<path d="M18-68q14 2 24-8" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><path d="M42-84l12 4-4 11-9-1z" fill="#f2c39d"/>`:`<path d="M19-70q10 12 8 30" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round"/><circle cx="27" cy="-36" r="6" fill="#f2c39d"/>`}
+ <path d="M-5-84h10v10q-5 4-10 0z" fill="#dda57d"/><ellipse cy="-99" rx="18" ry="20" fill="#f6cba6"/><path d="M8-117q10 6 10 18t-10 18q5-18 0-36z" fill="#e3ab84"/>
+ <path d="${hs}" fill="#2a1a18"/>${eyes}${mouth}${acc}${arms}</g></g></g>`}
+const crowd=(n,hop)=>{let r='';for(let i=0;i<n;i++){const x=(i+.5)*400/n+(i%2?5:-4),y=266-(i%3)*4;r+=`<g class="${hop?'hop':''}" fill="${i%2?'#1a0d12':'#281319'}"><circle cx="${x}" cy="${y-22}" r="${12+i%3}"/><path d="M${x-20} 280q0-42 20-42t20 42z"/></g>`}return r};
+const mic='<path d="M199 214v-88" stroke="#d9dde0" stroke-width="3"/><path d="M182 216q18-9 36 0z" fill="#8d9499"/><rect x="194" y="106" width="12" height="24" rx="5" fill="#c3c9cd"/><path d="M194 112h12M194 117h12M194 122h12" stroke="#5c6468" stroke-width="1.6"/>';
+const BG={
+ room:'<rect width="400" height="280" fill="#d9b98a"/><path d="M0 0h400v30H0z" fill="#b48f5e"/><rect x="38" y="48" width="104" height="82" fill="#5b3b22"/><path d="M44 54h92v70H44z" fill="#f08a4b"/><path d="M44 96h92v28H44z" fill="#ffcf6b"/><circle cx="104" cy="98" r="13" fill="#fff0bd"/><path d="M44 124v-20h14v-9h15v14h12v-8h10v23z" fill="#7a3b3a"/><path d="M90 54v70" stroke="#5b3b22" stroke-width="5"/><path d="M286 44h74v106h-74z" fill="#8a5c34"/><path d="M291 72h64M291 102h64" stroke="#5b3b22" stroke-width="4"/><path d="M295 50h8v22h-8zM305 54h7v18h-7zM315 48h9v24h-9z" fill="#b3162b"/><path d="M328 82h20v20h-20z" fill="#0b6f78"/><path d="M0 170h400v110H0z" fill="#a8b06a"/><path d="M0 170h400v5H0zM130 170L90 280h6L134 170zM270 170l40 110h-6L266 170z" fill="#5c6a35"/><path d="M196 0v26" stroke="#5b3b22" stroke-width="2"/><path d="M172 38q24-22 48 0z" fill="#fffbe6"/>',
+ high:'<rect width="400" height="280" fill="#3c3f63"/><path d="M20 20h360v150H20z" fill="#20244a"/><path d="M20 170v-50h30V84h34v40h24V70h30v64h34V96h36v30h22V62h38v70h28V92h34v78z" fill="#363c72"/><g fill="#ffd98a"><path d="M58 94h6v6h-6zM70 106h6v6h-6zM118 82h6v6h-6zM128 100h6v6h-6zM182 108h6v6h-6zM272 76h6v6h-6zM284 94h6v6h-6zM340 104h6v6h-6zM352 122h6v6h-6z"/></g><circle cx="324" cy="44" r="13" fill="#fff3cf"/><path d="M140 20v150M260 20v150" stroke="#15172e" stroke-width="5"/><path d="M0 180h400v100H0z" fill="#8c5a3b"/><path d="M0 180h400v5H0z" fill="#5f3822"/><path d="M0 164q0-14 14-14h70q14 0 14 14v44H0z" fill="#d6d0c8"/><path d="M0 188h98v22H0z" fill="#b8b0a6"/>',
+ under:'<rect width="400" height="280" fill="#2d2430"/><g stroke="#3d3142" stroke-width="2"><path d="M0 40h400M0 80h400M0 120h400M0 160h400M60 0v40M160 0v40M260 0v40M360 0v40M20 40v40M120 40v40M220 40v40M320 40v40M60 80v40M160 80v40M260 80v40M360 80v40M20 120v40M120 120v40M220 120v40M320 120v40"/></g><path d="M200 0l-116 200h232z" fill="#ffe9a81f"/><path d="M0 26h400" stroke="#6d6470" stroke-width="7"/><path d="M36 60h52v38H36z" fill="#b3162b"/><path d="M44 70h36M44 79h26M44 88h30" stroke="#fff" stroke-width="3"/><path d="M0 188h400v92H0z" fill="#54404a"/><path d="M0 188h400v6H0z" fill="#7a606c"/>',
+ hall:'<rect width="400" height="280" fill="#d8a53a"/><path d="M0 0h400v190H0z" fill="#e9bd55"/><path d="M50 0h2v190h-2zM125 0h2v190h-2zM200 0h2v190h-2zM275 0h2v190h-2zM350 0h2v190h-2z" fill="#c2892a"/><circle cx="200" cy="92" r="66" fill="#fff3cf"/><circle cx="200" cy="92" r="66" fill="none" stroke="#b3162b" stroke-width="7"/><path d="M0 0h400v28q-25 16-50 0t-50 0-50 0-50 0-50 0-50 0-50 0-50 0z" fill="#b3162b"/><path d="M0 0h44q8 100-14 200H0z" fill="#b3162b"/><path d="M400 0h-44q-8 100 14 200h30z" fill="#9a1024"/><path d="M14 0q6 110-4 200M30 0q8 100-8 200M386 0q-6 110 4 200M370 0q-8 100 8 200" stroke="#6d0918" stroke-width="4" fill="none"/><path d="M0 190h400v90H0z" fill="#a4632f"/><path d="M0 190h400v5H0zM0 214h400v2H0z" fill="#74401a"/>',
+ tv:'<rect width="400" height="280" fill="#0b6f78"/><path d="M0 0h400v190H0z" fill="#12939c"/><path d="M200 190L-60-30h70zM200 190L60-30h60zM200 190L170-30h60zM200 190L280-30h60zM200 190L390-30h70z" fill="#ffd02b"/><circle cx="200" cy="120" r="92" fill="#b3162b"/><circle cx="200" cy="120" r="78" fill="#fffdf8"/><path d="M0 0h400v14H0z" fill="#24100f"/><g fill="#fff6c9"><circle cx="40" cy="16" r="9"/><circle cx="120" cy="16" r="9"/><circle cx="200" cy="16" r="9"/><circle cx="280" cy="16" r="9"/><circle cx="360" cy="16" r="9"/></g><path d="M0 190h400v90H0z" fill="#7d0c1e"/><path d="M0 190h400v7H0z" fill="#ffd02b"/>'};
+let lastBg='hall';
+function scene(o={}){
+ const bg=o.bg||lastBg;lastBg=bg;
+ const p=PARTNERS[S?S.p:D.p],role=S?S.role:D.role,home=bg=='room'||bg=='high';
+ const mine={c:'#b3162b',hair:0,tie:'#ffd02b',ch:(S?S.ch:D.ch)??-1,pose:o.who?-1:o.pose??-1},his={c:p.c,hair:p.hair,tie:'#fff',ch:PS[S?S.p:D.p].ch,pose:o.who?o.pose??-1:-1};
+ const boke=role==0?mine:his,tuk=role==0?his:mine; // 左がツッコミ、右がボケ
+ $('#scene').innerHTML=`<svg viewBox="0 0 400 ${o.short?250:270}" role="img" aria-label="${home?'部屋にいる二人':'センターマイクの前に立つ二人'}">${BG[bg]}
+ ${man(home?150:150,{...tuk,face:o.ft||o.face||'n',arm:o.arm,hop:o.hop})}${man(home?250:250,{...boke,face:o.fb||o.face||'n',flip:1,hop:o.hop})}${home?'':mic}${home?'':crowd({under:6,hall:12,tv:14}[bg],o.laugh)}</svg>${o.pop?`<div class="pop ${o.long?'long':''}">${o.pop}</div>`:''}`;
+}
+let ac;
+function laugh(lv){if(!sound)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ const n=[0,14,44][lv];if(!lv){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=150;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.5);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.5);return}
+ for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),b=ac.currentTime+R(0,.25),h=R(170,430);o.type='sawtooth';f.type='bandpass';f.frequency.value=R(700,1200);f.Q.value=2;g.gain.value=0;
+  const m=lv==2?6:3;for(let j=0;j<m;j++){const t=b+j*R(.13,.17);o.frequency.setValueAtTime(h*(1.15-j*.05),t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.03);g.gain.linearRampToValueAtTime(0,t+.11)}
+  o.connect(f).connect(g).connect(ac.destination);o.start(b);o.stop(b+1.2)}}catch(e){}}
+
+/* ───────── 相方の物語:ch=キャラ g=持ちギャグ ev=[出来事] o=[選択肢, 効果, 結果, 絆の道に進むか] ───────── */
+const PS=[
+ {ch:1,g:{k:2,n:'絶滅した何か',po:3},ev:[
+  {t:'ひらめのノート',x:'{p}の部屋で、古いノートの山を見つけた。10年分の、誰にも見せていないネタだった。',o:[['全部読んで、全部で笑う',{idea:4,bond:6,hp:-6},'朝までかかった。{p}は背中を向けたまま、耳だけ赤かった。',1],['使えそうなものだけもらう',{idea:7,bond:-6},'いいネタが3本手に入った。ノートは翌日から、棚になかった。',0]]},
+  {t:'三日間の行方不明',x:'{p}と連絡が取れない。三日目、海にいると分かった。「何も思いつかなくなった」',o:[['隣に座って待つ',{hp:-8,bond:9},'夕方、カニが転んだ。{p}が吹き出した。それが次のネタになった。',1],['仕事に戻ろうと言う',{money:10,bond:-7},'{p}は戻ってきた。ボケの前に、少し間が空くようになった。',0]]},
+  {t:'脚本の依頼',x:'ドラマの脚本を{p}に、という話が来た。書けば、漫才の時間は減る。',o:[['書け。漫才もやろう、と言う',{bond:9,idea:4,tech:-2},'「君が笑ったら提出する」。それが{p}の締め切りになった。',1],['今は漫才だけにしてほしい',{tech:5,bond:-6},'{p}は断りの電話を入れた。理由は言わなかった。',0]]}],
+  end:['天才のとなり','{p}は何度も言われた。「一人の方が売れるのに」。そのたびに同じ答えを返した。「僕のボケは、あの人が驚いた顔で完成するんです」'],good:'{p}の書いたドラマは賞を獲った。スピーチは「相方が笑ったので、書きました」だけだった。',norm:'{p}は今も遅刻する。けれど年に一度だけ、あなたより先に舞台袖にいる。'},
+ {ch:2,g:{k:0,n:'復習は以上です!',po:1},ev:[
+  {t:'稽古ノートの端',x:'{p}の稽古ノート。スベった日のページの端に、小さく「私のせい」と書いてあった。',o:[['「二人のせい」と書き足す',{bond:9},'翌日のページには、大きな丸がついていた。',1],['何も言わず練習を増やす',{tech:7,bond:-4,hp:-6},'腕は上がった。端の文字は、少しずつ増えていた。',0]]},
+  {t:'声が出ない',x:'大事な出番の前日、{p}の声が枯れた。隠れて毎晩、一人で稽古していたらしい。',o:[['出番を断って休ませる',{money:-10,bond:10,hp:10},'「悔しい」と紙に書かれた。「俺も」と書いて返した。',1],['筆談漫才で乗り切る',{fame:4,charm:3,bond:-6},'会場は大ウケだった。{p}は最後まで、笑わなかった。',0]]},
+  {t:'初めてのアドリブ',x:'台本を一度も外さなかった{p}が、舞台の真ん中で、台本にない一言を言った。',o:[['全力で乗る',{charm:6,bond:7},'2分延びた。舞台監督に怒られながら、二人とも笑いが止まらなかった。',1],['台本に戻す',{tech:5,bond:-5},'きれいに着地した。{p}は「すみません」と頭を下げた。',0]]}],
+  end:['努力の証明','二人の稽古ノートは100冊を超えた。後輩に「才能って何ですか」と聞かれ、{p}は1冊目を渡した。最初のページには、下手な字で「楽しかった」とある。'],good:'{p}のノートの最後のページには、こうある。「今日もアドリブで怒られた。最高だった」',norm:'{p}は今日も誰より早く楽屋に来て、ノートを開いている。'},
+ {ch:3,g:{k:0,n:'みんな、俺のこと好きでしょ?',po:0},ev:[
+  {t:'客席の理由',x:'満席だった。でもチケットは全部、{p}が友人に売ったものだった。客は{p}だけを見ている。',o:[['売ってくれた礼を言う',{bond:8,charm:2},'「礼なんて初めて言われた」。{p}は少しだけ、真顔になった。',1],['次はネタで振り向かせる',{idea:6,bond:-4},'意地になって書いた。悪くない出来だった。',0]]},
+  {t:'貸した金',x:'{p}が後輩に金を貸しすぎて、家賃を払えなくなっていた。',o:[['一緒に大家へ頭を下げる',{money:-8,bond:9},'帰り道、{p}は一言もしゃべらなかった。肉まんを半分くれた。',1],['もう貸すなと叱る',{money:5,bond:-6},'金は戻ってきた。後輩は、楽屋に来なくなった。',0]]},
+  {t:'笑っていない顔',x:'誰もいない楽屋で、{p}が真顔で座っていた。「笑わせてないと、みんないなくなる気がする」',o:[['何もせず、隣にいる',{bond:10,hp:-3},'1時間、黙っていた。{p}が先に言った。「お前、つまんないな」。そして笑った。',1],['それをネタにしようと言う',{idea:7,bond:-7},'ネタはウケた。その場面だけ、{p}の声が少し小さかった。',0]]}],
+  end:['ひとりじゃない人','{p}の誕生日会には300人が来る。日付が変わる頃、最後に残るのは毎年あなただけだ。二人とも、一言もボケない。その時間が一番好きだと{p}は言う。'],good:'{p}は楽屋で黙っていることが増えた。それを心配する人は、もういない。いい沈黙だと、みんな知っている。',norm:'{p}の周りには今日も人がいる。あなたは少し離れた席から、それを見ている。'},
+ {ch:0,g:{k:1,n:'逆上がりに失敗した小4',po:4},ev:[
+  {t:'秘密基地の跡',x:'地元の営業の帰り、二人で昔の秘密基地へ寄った。駐車場になっていた。',o:[['車の間で一本やる',{bond:8,hp:-4,charm:2},'客は猫が一匹。小4のときと、同じ人数だった。',1],['写真を撮って帰る',{fame:2,bond:-3},'投稿にはたくさん反応がついた。{p}は「早かったな」と言った。',0]]},
+  {t:'豆腐屋の息子',x:'{p}の父が腰を痛めた。実家の豆腐屋には、ほかに継ぐ人がいない。',o:[['二人で朝だけ手伝う',{hp:-14,bond:11},'朝4時、豆腐を切りながらネタを合わせた。父親が奥で笑っていた。',1],['人を雇う金を出す',{money:-20,bond:-3},'店は続いた。{p}は何度も礼を言った。何度も言われるのは、少し寂しかった。',0]]},
+  {t:'一枚の契約書',x:'実家から古い紙が出てきた。「けいやくしょ。ふたりは、せかいいちのコンビになります」',o:[['もう一度、署名する',{bond:10,charm:3},'字は、小4のときより下手になっていた。',1],['照れて笑い飛ばす',{idea:4,bond:-4},'{p}も笑った。紙は、丁寧に折って財布にしまわれた。',0]]}],
+  end:['幼なじみ漫才','「仲いいですね」と言われるたび、二人は同時に「いや」と言う。その「いや」の間が完璧だと、評論家は書いた。20年以上、稽古しているのだから当然だ。'],good:'豆腐屋の壁には、二人の名前が書かれた契約書が飾ってある。客に聞かれるたび、父親が一席ぶつ。',norm:'{p}は今も、あなたを下の名前で呼ぶただ一人の芸人だ。'}];
+const JEALOUS=[
+ {t:'「あの人」の相方',x:'街で声をかけられるのは、あなただけになった。{p}は「写真、撮りますよ」と客のスマホを受け取った。',o:[['三人で撮りましょうと言う',{bond:8,fame:-1},'{p}は真ん中に入れられて、困った顔で笑っていた。'],['気づかないふりをする',{bond:-13,fame:3},'帰り道、{p}は一本後の電車に乗った。'],['次のネタは相方を主役にする',{bond:6,idea:4,hp:-8},'稽古場で{p}が言った。「気、使っただろ」。そして「ありがとう」と。']]},
+ {t:'じゃない方',x:'番組の台本に、あなたの名前がなかった。代わりに「{p}さんの相方」と書いてあった。',o:[['笑いに変える',{charm:7,bond:4},'「じゃない方です」と名乗ると、どっとウケた。{p}だけが笑わなかった。'],['家で一人、ネタを書く',{idea:8,hp:-10,bond:-4},'悔しさは、よく燃える燃料だった。'],['正直に、悔しいと話す',{bond:10,hp:-3},'「俺もずっと、そうだったよ」と{p}は言った。']]}];
+/* 大喜利:答えは [ベタ, シュール, 勢い] の順 */
+const OQ=[
+ ['こんな目覚まし時計は嫌だ',['二度寝すると時計も寝る','起きるまで隣で泣いている','「起きろー!俺も起きたぞー!」']],
+ ['絶対に売れない旅行プランとは?',['雨の日だけ開催','集合場所を3泊4日で探す旅','全行程、全力疾走!']],
+ ['校長先生の話が3秒で終わった。何と言った?',['以上。感動は各自で','校長は、昨日までの私です','解散!!走れ!!']],
+ ['幽霊が成仏できない意外な理由',['ポイントの期限がまだある','成仏の列が長い','まだ踊り足りない!']],
+ ['正直すぎる占い師の一言',['当たりません','私の未来には、あなたがいません','わからーん!次の方!']],
+ ['勇者が冒険を断った。なぜ?',['有給が取れなかった','すでに一度、終わった気がする','剣が重い!無理!帰る!']],
+ ['一流シェフがうっかり言った一言',['まかないの方がうまい','隠し味に隠れられました','うわ、うまっ!俺すごっ!']],
+ ['ロボットが人間っぽくなりすぎた。何をした?',['月曜だけ動きが遅い','充電しながら「寝てない」と言う','給料日に走って帰った!']],
+ ['世界一やさしい泥棒は何をした?',['領収書を置いていった','家の悩みだけ盗んだ','「泥棒でーす!」と元気に来た']],
+ ['新しい信号の色。意味は?',['灰色「自分で決めて」','透明「渡ったことにする」','金色「全員、踊れ!」']],
+ ['無人島に一つだけ持っていくなら?',['帰りの船','島民','応援団!']],
+ ['こんなエレベーターは降りたい',['各階で自己紹介がある','昨日に着く','ボタンを押すと「よっしゃあ!」と叫ぶ']],
+ ['犬が飼い主に初めて話した言葉は?',['散歩、短くない?','先代の犬からも伝言があります','ボール!ボール!ボール!']],
+ ['存在しないことわざを作ってください',['石の上にも三人いると狭い','鶴は千年、で、君は?','急げ!回るな!急げ!']],
+ ['地味すぎるヒーローの必殺技は?',['相手の靴ひもをほどく','いたことに誰も気づかない','全力の会釈!']],
+ ['宇宙人が地球を選んだ理由は?',['駅から近い','向こうも間違えて来た','一番うるさかったから!']]];
+const MOOD=[['「今日は親子連れのお客さんが多いですね」','「難しいのはやめてよ、うちの母も見てるから」','「分かりやすく頼むよ、朝の番組だからね」'],['「さっきから普通の答えばっかりだなあ」','「この時間に見てる人は、変わった人だけですよ」','「客席、腕組みしてる人が多いですね」'],['「収録が長くてね、お客さん眠そうなんですよ」','「元気な答え、待ってますよ!」','「ちょっと空気が重いなあ、誰か壊して!」']];
+/* 優勝後:冠番組の企画 [名前, 種類] 0安定 1挑戦 2無茶 */
+const SHOWS=[['ぶらり','町をただ歩く'],['漫才道場','若手と真剣勝負'],['深夜の実験室','誰も見ていない時間に全力']];
+const PLANS=[['商店街を歩くだけ',0],['ゲストと昔話',0],['視聴者の手紙を読む',0],['若手10組とネタ対決',1],['無人駅で一日駅長',1],['相方に内緒の特技発表',1],['24時間ボケ続ける',2],['台本なしの生放送',2],['スタジオに牧場を作る',2]];
+const PK=['安定','挑戦','無茶'];
+const LESSON=[['ネタを作る','フリに対するボケを3つ選ぶと、漫才が1本できます。まずは好みで選んで大丈夫。'],['舞台に立つ','作ったネタを地下ライブでかけてみよう。ネタ合わせをすれば、同じネタでも完成度が上がります。'],['食べていく','生活費は毎ターン出ていきます。借金60万円で引退、相方仲が0で解散。体力も含めて、どれも空にしないこと。'],['笑いの型','ボケには「ベタ」「シュール」「勢い」の型があります。会場の好みに合わせるとウケやすくなります。'],['自分だけの武器','持ちギャグを作れるようになりました。逆に、ギャグを使わず漫才だけを続けると「漫才魂」が育ち、舞台の評価が上がります。'],['賞レース','このターンの最後に年末の大会があります。自信のある1本を選んで挑もう。']];
+const OPENAT={neta:0,live:1,prac:1,list:1,job:2,rest:2,drink:2,study:3,gag:4,gig:6,show:0,deshi:0};
+const tut=()=>S.year>1||S.skip?9:S.turn;
+function migrate(s){
+ if(!s)return s;s.gags??=[];const f={skip:s.year>1||s.turn>0,ps:0,pr:0,spot:0,craft:0,oq:[],show:null,deshi:null,dw:0,ch2:false,usedGag:s.gags.some(g=>g.uses)};
+ for(const k in f)s[k]??=f[k];s.pg??={...PS[s.p].g,lv:35,kn:0,ti:0,uses:0,who:1};return s}
+const allGags=()=>tut()<4?[]:[...S.gags,...(S.bond>=50?[S.pg]:[])];
+const who=g=>g.who?pname():S.me;
+/* 持ちギャグの操作。cb(0〜2)、おまかせなら cb() */
+const RULE=['往復する白い線が、黄色に入った瞬間に「決める!」。','ボタンを連打してゲージを満タンに。時間は3秒。最初の一打で始まります。','押すと白い印が上がり、離すと下がります。動く黄色の帯に4秒間ついていこう。'];
+function playGag(g,bg,cb){
+ view='stage';let over=false,t0=0;const sk=g.lv-g.ti*.6+((g.who?PS[S.p].ch:S.ch)==3?14:0),pos={who:g.who,bg};
+ const clean=()=>{for(const k of['pointerup','pointercancel','keyup','blur'])removeEventListener(k,rel)};let held=false;const rel=()=>{held=false};
+ const fin=h=>{if(over)return;over=true;clean();cancelAnimationFrame(timer);cb(h)};
+ scene(pos);
+ const head=`<h2>${esc(gn(g))}</h2>`;
+ ui(`${head}<p class="lead">${g.who?`${pname()}が一歩前に出た。`:''}${RULE[g.k]}</p><p class="small">磨くほどやさしく、飽きられるほど難しくなります。</p>${btn('go','やる')}${btn('auto','おまかせで披露する','sub')}`,{go:[ring,mash,trace][g.k],auto:()=>fin()});
+ function loop(f){const step=t=>{t0||=t;if(!over&&f((t-t0)/1000)!==false&&!over)timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)}
+ function press(el,down){el.addEventListener('pointerdown',e=>{e.preventDefault();down()});el.addEventListener('keydown',e=>{if(/^( |Enter)$/.test(e.key)&&!e.repeat){e.preventDefault();down()}});el.addEventListener('contextmenu',e=>e.preventDefault())}
+ function ring(){const w=cl(8+sk*.14,6,26),W=w*2.3,c=R(24,76);let x=0;scene({...pos,pose:g.po});
+  ui(`${head}<div class="meter"><u style="left:${c-W/2}%;width:${W}%"></u><u style="left:${c-w/2}%;width:${w}%"></u><s></s></div><button class="go hold" id="act">決める!</button>`);
+  press($('#act'),()=>{const d=Math.abs(x-c);fin(d<=w/2?2:d<=W/2?1:0)});const m=$('.meter s');
+  loop(t=>{const p=(t/.95)%2;x=(p<1?p:2-p)*100;m.style.left=x+'%';if(t>5)fin(0)})}
+ function mash(){const need=Math.round(cl(21-sk*.08,11,24));let n=0,on=false;scene({...pos,pose:g.po});
+  ui(`${head}<div class="meter"><u style="left:60%;width:40%"></u><i></i></div><button class="go hold" id="act">連打!</button><p class="small" id="msg">あと3.0秒</p>`);
+  const f=$('.meter i'),q=$('#msg');press($('#act'),()=>{if(over)return;n++;f.style.width=Math.min(100,n/need*100)+'%';if(!on){on=true;loop(t=>{q.textContent=`あと${Math.max(0,3-t).toFixed(1)}秒`;if(t>=3)fin(n>=need*.6?1:0)})}if(n>=need)fin(2)})}
+ function trace(){const w=cl(22+sk*.16,18,44),ph=R(0,6);let y=20,ok=0,all=0,last=0,on=false;scene({...pos,pose:g.po});
+  ui(`${head}<div class="meter"><u id="zone" style="left:${50-w/2}%;width:${w}%;background:var(--yel)"></u><s style="left:20%"></s></div><button class="go hold" id="act">押して上げる、離して下げる</button><p class="small" id="msg">押すと始まります</p>`);
+  const z=$('#zone'),m=$('.meter s'),q=$('#msg');for(const k of['pointerup','pointercancel','keyup','blur'])addEventListener(k,rel);
+  press($('#act'),()=>{held=true;if(!on){on=true;loop(t=>{const d=Math.min(.05,t-last);last=t;y=cl(y+(held?62:-52)*d);const c=50+26*Math.sin(t*1.5+ph)*Math.min(1,t);if(t>.6){all+=d;if(Math.abs(y-c)<=w/2)ok+=d}z.style.left=c-w/2+'%';m.style.left=y+'%';q.textContent=`あと${Math.max(0,4.6-t).toFixed(1)}秒`;if(t>=4.6)fin(ok/all>=.62?2:ok/all>=.34?1:0)})}})}
+}
+function showGag(g,bg,reach,h){const o=doGag(g,reach,h);laugh(o.h);S.spot=cl(S.spot+[0,4,8][o.h]*(g.who?-1:1),-100,100);scene({bg,who:g.who,pose:g.po,face:['s','n','l'][o.h],hop:o.h==2,laugh:o.h==2,pop:esc(g.n),long:1});return o}
+/* 優勝後の仕事 */
+function showWork(){
+ view='stage';scene({bg:'tv'});
+ if(!S.show)return ui(`<h2>冠番組が決まった</h2><p class="lead">番組名に、自分たちの名前が入る。中身は任せると言われた。</p><div class="pick">${SHOWS.map((x,i)=>`<button data-a="c" data-v="${i}"><b>${esc(S.combo)}の${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>${btn('b','戻る','sub')}`,{b:home,c:v=>{S.show={n:`${S.combo}の${SHOWS[v][0]}`,r:8,last:-1,top:8};S.hist.push([S.year,`冠番組「${S.show.n}」開始`]);save();showWork()}});
+ const ps=[0,1,2].map(k=>pickOne(PLANS.filter(p=>p[1]==k)));
+ ui(`<h2>${esc(S.show.n)}</h2><div class="nums"><div><span>視聴率</span> <b class="d">${S.show.r.toFixed(1)}%</b></div></div><p>今週の企画は?</p><div class="pick">${ps.map((p,i)=>`<button data-a="c" data-v="${i}"><b>${p[0]}</b><small>${PK[p[1]]}${S.show.last==p[1]?'。前回と同じ路線':''}</small></button>`).join('')}</div><p class="small">安定は大きく外さず、無茶は大当たりか大事故。同じ路線が続くと飽きられます。3%を切ると打ち切りです。</p>${btn('b','戻る','sub')}`,{b:home,c:v=>{
+  const k=ps[v][1],s=S.show,g=[R(.2,1.6),R(-1.6,3.6),R(-4,6.4)][k]+(S.charm-60)*.012-(s.last==k?1.6:0)-Math.max(0,s.r-14)*.12;
+  s.r=cl(s.r+g,0,30);s.last=k;s.top=Math.max(s.top,s.r);s.done=true;const c=eff({money:30+s.r*3,fame:g>1?3:g>0?1:-2,hp:-16,craft:-5}),h=g>1.5?2:g>-.3?1:0;laugh(h);
+  scene({bg:'tv',face:['s','n','l'][h],hop:h==2,laugh:h==2,pop:s.r.toFixed(1)+'%'});
+  const x=['放送後、局の廊下がやけに静かだった。','悪くない。悪くない、が続くのがテレビだ。','翌朝、町のあちこちで番組の話をしていた。'][h];S.log=x;let e='';
+  if(s.r<3){e='<p class="lead"><b>番組は打ち切りになった。</b></p>';S.hist.push([S.year,`「${s.n}」打ち切り`]);S.show=null}
+  ui(`<h2>${ps[v][0]}</h2><p class="lead">${x}</p>${e}<div class="chips"><span class="${g<0?'bad':''}">視聴率 ${g<0?'−':'+'}${Math.abs(g).toFixed(1)}</span></div>${chips(c)}${btn('n','次へ')}`,{n:next})}});
+}
+function deshiWork(){
+ view='stage';scene({bg:'under'});
+ if(!S.deshi)return ui(`<h2>弟子入り志願</h2><p class="lead">楽屋口に若いコンビが二組。どちらも、あなたたちのネタを全部覚えていた。</p><div class="pick">${[['夜明けのバケツ','声が大きい。話は聞いていない'],['静かな噴水','声が小さい。メモは10冊']].map(x=>`<button data-a="c" data-v="${x[0]}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>${btn('b','まだ早い','sub')}`,{b:home,c:v=>{S.deshi={n:v,lv:22};S.hist.push([S.year,`「${v}」が弟子入り`]);save();deshiWork()}});
+ const d=S.deshi;ui(`<h2>弟子「${d.n}」</h2><div class="st">${meterRow('実力',d.lv)}</div><p>今日は何をする?</p><div class="pick">${[['ネタを見る','確実に伸びる'],['大きな舞台に立たせる','大化けか、大失敗'],['飯に連れていく','相方仲も上がる']].map((x,i)=>`<button data-a="c" data-v="${i}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div><p class="small">弟子は年末の賞レースに挑みます。実力90前後で優勝が見えてきます。</p>${btn('b','戻る','sub')}`,{b:home,c:v=>{
+  const up=Math.round([9,R(0,20),6][v]*(d.lv>75?.4:d.lv>55?.7:1));d.lv=cl(d.lv+up);const c=eff([{tech:2,hp:-8},{money:-5,charm:2,hp:-8},{money:-6,bond:7,hp:3}][v]);S.log=['「ここ、なんで笑えるか分かる?」。昔の講師と、同じことを言っていた。',up>14?'客席がどよめいた。袖で見ていた二人も、思わず顔を見合わせた。':'足が震えていた。「最初はそんなもん」と言うと、二人は泣いた。','自分たちが先輩におごられた店で、同じものを頼んだ。'][v];
+  ui(`<h2>${['ネタを見る','大きな舞台','師弟の飯'][v]}</h2><p class="lead">${S.log}</p><div class="chips"><span>弟子の実力 +${up}</span></div>${chips(c)}${btn('n','次へ')}`,{n:next})}});
+}
+function deshiContest(){
+ const d=S.deshi,sc=d.lv+R(-9,9),win=sc>=93,r=win?'優勝':sc>=76?'決勝進出':sc>=58?'準決勝進出':sc>=40?'3回戦進出':'1回戦敗退';view='stage';
+ if(win){S.dw++;laugh(2)}S.hist.push([S.year,`弟子「${d.n}」${r}`]);scene({bg:win?'tv':'hall',face:win?'l':'n',laugh:win,hop:win,pop:win?'弟子が優勝!!':''});
+ ui(`<h2>弟子「${d.n}」${r}</h2><p class="lead">${win?`トロフィーを抱えた二人が、カメラの前で叫んだ。「師匠!見てますか!」。${pname()}が隣で泣いていた。`:'「師匠、すみません」と言うので、「謝る暇があったら書け」と返した。言ってから、二人で笑った。'}</p>${chips(eff({charm:win?6:1,fame:win?8:0,bond:3}))}${btn('n','次へ')}`,{n:yearEnd});
+}
+function judgeSeat(){
+ scene({bg:'tv'});S.hist.push([S.year,'賞レースの審査員を務める']);
+ ui(`<h2>審査員席</h2><p class="lead">無名の若手が、荒いが見たことのない漫才をした。客席は戸惑っている。あなたの点は?</p><div class="pick"><button data-a="o" data-v="0"><b>最高点をつける</b></button><button data-a="o" data-v="1"><b>平均点で様子を見る</b></button><button data-a="o" data-v="2"><b>低い点をつけ、理由を丁寧に話す</b></button></div>`,{o:v=>{const c=eff([{charm:6,fame:R(-5,9),craft:5},{fame:1,hp:12},{tech:4,charm:2,fame:-1,idea:4}][v]);S.log=['会場がざわついた。若手は、信じられないという顔であなたを見ていた。','無難に終わった。帰りの車で、{p}が言った。「お前、昔ならつけてたよな」','放送後に批判も来た。ひと月後、直したネタを持って若手が訪ねてきた。'][v];S.log=fill(S.log);ui(`<h2>審査を終えて</h2><p class="lead">${S.log}</p>${chips(c)}${btn('n','次の年へ')}`,{n:yearEnd})}});
+}
+function festival(){
+ top_();scene({bg:'tv'});if(!S.neta.length)return yearEnd();
+ ui(`<h2>年末特番「漫才まつり」</h2><p class="lead">今年のトリは、あなたたち。もう順位はつかない。ごまかしも利かない。</p>${btn('go','舞台へ')}`,{go:()=>chooseNeta('トリでかけるネタ',ns=>stage('tv','漫才まつり',ns,sc=>{wear(ns,8);S.lives++;S.fest=Math.max(S.fest||0,sc);const c=eff({fame:cl((sc-62)/4,-5,7),charm:sc>70?3:0,money:60});S.hist.push([S.year,`漫才まつりのトリ(${sc}点)`]);S.log=sc>=78?'終わっても拍手が鳴りやまず、番組が少し延びた。':sc>=60?'さすがの安定感、と新聞に書かれた。':'「昔は面白かった」という感想を、最後まで読んでしまった。';
+ ui(`<h2>トリを終えて</h2><div class="nums"><div><span>ウケ</span> <b class="d">${sc}点</b></div></div><p class="lead">${S.log}</p>${chips(c)}${btn('n','次へ')}`,{n:yearEnd})}),0,'tv')});
+}
+function chapter(){
+ view='stage';scene({bg:'tv',face:'l'});S.hist.push([10,'賞レースを卒業']);
+ ui(`<h2>10年目が終わった</h2><p class="lead">賞レースに出られるのは結成10年まで。王者のまま、二人は大会を卒業した。帰りの車で{p}が言う。「で、次は何する?」</p>`.replace('{p}',pname())+`<p>第二章では、冠番組、弟子の育成、年末特番のトリに5年間挑みます。</p>${btn('go','第二章へ進む')}${btn('b','ここで物語を締めくくる','sub')}`,{go:()=>{S.ch2=true;S.year=11;S.turn=0;S.log='第二章が始まった。追いかける側から、追われる側へ。';home()},b:()=>ending()});
+}
+
+/* ───────── 画面 ───────── */
+let H={},timer=0;
+function ui(html,h={}){cancelAnimationFrame(timer);H=h;$('#panel').innerHTML=html;scrollTo(0,0)}
+$('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&H[b.dataset.a])H[b.dataset.a](b.dataset.v,b)});
+function top_(){
+ $('#top').innerHTML=S?`<span><b>${esc(S.combo)}</b> ${rank()}</span><span>${S.year}年目 ${MON[Math.min(S.turn,5)]}<button id="snd">音${sound?'あり':'なし'}</button></span>`:`<b>芸人人生</b><button id="snd">音${sound?'あり':'なし'}</button>`;
+ $('#snd').onclick=()=>{sound=!sound;top_()};
+}
+const btn=(a,t,c='go',v='')=>`<button class="${c}" data-a="${a}" data-v="${v}">${t}</button>`;
+function title(){
+ view='title';const sv=load();S=null;top_();scene({bg:'hall',face:'l',arm:1});
+ ui(`<h1>芸人人生</h1><p class="lead">相方と二人、養成所から始まる10年間。頂点に立てば、その先の第二章も。ネタを作り、舞台に立ち、バイトで食いつなぎ、年末の賞レース「漫才天下取り」の頂点を目指します。</p>
+ ${sv&&!sv.over?btn('cont',`つづきから(${esc(sv.combo)} ${sv.year}年目)`)+btn('new','はじめから','sub'):btn('new','コンビを組む')}
+ <p class="small">1回の人生は20分ほど。途中経過はこの端末のブラウザに残ります。登場する人物、コンビ、大会はすべて架空です。</p>`,{cont:()=>{S=sv;home()},new:setup});
+}
+const chPick=c=>`<div class="pick two">${CHARA.map((p,i)=>`<button data-a="ch" data-v="${i}" class="${c===i?'on':''}" aria-pressed="${c===i}"><b>${p.n}</b><small>${p.d}</small></button>`).join('')}</div>`;
+function setup(){
+ view='setup';if(!D.combo)D.combo=randName();
+ scene({bg:'under'});
+ ui(`<h2>コンビ結成</h2>
+ <label for="me">あなたの芸名<input id="me" maxlength="10" value="${esc(D.me)}" placeholder="山田"></label>
+ <label for="combo">コンビ名<input id="combo" maxlength="14" value="${esc(D.combo)}"></label>${btn('rnd','別のコンビ名を考える','sub')}
+ <b>あなたの役割</b><div class="pick two">${[['ボケ','発想が高め。溜めて放つ'],['ツッコミ','技術が高め。間を合わせる']].map((r,i)=>`<button data-a="role" data-v="${i}" class="${D.role==i?'on':''}" aria-pressed="${D.role==i}"><b>${r[0]}</b><small>${r[1]}</small></button>`).join('')}</div>
+ <b>あなたのキャラ</b>${chPick(D.ch)}
+ <b>相方</b><div class="pick two">${PARTNERS.map((p,i)=>`<button data-a="p" data-v="${i}" class="${D.p==i?'on':''}" aria-pressed="${D.p==i}"><b>${p.n}</b><small>${p.k}。${p.d}</small></button>`).join('')}</div>${btn('ok','この二人で始める')}`,
+ {rnd:()=>{keep();D.combo=randName();setup()},role:v=>{keep();D.role=+v;redo()},ch:v=>{keep();D.ch=+v;redo()},p:v=>{keep();D.p=+v;redo()},ok:()=>{keep();newGame();home()}});
+ function keep(){D.me=$('#me').value;D.combo=$('#combo').value}
+ function redo(){const y=scrollY;setup();scrollTo(0,y)}
+}
+$('#panel').addEventListener('input',e=>{if(e.target.id in D)D[e.target.id]=e.target.value;if(G&&e.target.id=='gname')G.n=e.target.value;if(W?.own){if(e.target.id=='ownb')W.own.b=e.target.value;if(e.target.id=='ownk')W.own.k=e.target.value}});
+const bar=(k)=>`<div class="${S[k]<30&&(k=='hp'||k=='bond')?'low':''}">${KEYS[k]}<i><b style="width:${S[k]}%"></b></i><em>${Math.round(S[k])}</em></div>`;
+const statHtml=()=>`<div class="nums"><div><span>所持金</span> <b class="d ${S.money<0?'minus':''}">${S.money}万</b></div><div><span>知名度</span> <b class="d">${Math.round(S.fame)}</b></div><div><span>${S.ch2?'年末特番まで':'賞レースまで'}</span> <b class="d">${5-S.turn?`あと${5-S.turn}`:'今期'}</b></div></div><div class="st">${['idea','tech','charm','hp','bond',...(tut()>3?['craft']:[])].map(bar).join('')}</div>`;
+function home(){
+ if(S.ch==null){view='home';top_();scene({bg:'room',short:1});return ui(`<h2>キャラを決めよう</h2><p class="lead">先輩に言われた。「お前、面白いけど何の人か分からん」。あなたは何の人?</p>${chPick()}`,{ch:v=>{setCh(+v);home()}})}
+ view='home';save();top_();scene({bg:S.fame>=45?'high':'room',short:1,face:S.hp<30||S.bond<25?'s':'n'});
+ const no=!S.neta.length,A=[
+ ['live','舞台に立つ',no?'先にネタが必要':'知名度と華が伸びる',no],
+ ['neta','ネタを作る',`手持ち ${S.neta.length}本/発想+`,0],
+ ['prac','ネタ合わせ','技術と完成度+',no],
+ ['study','お笑い研究','発想が大きく伸びる',0],
+ ['job','バイト','24万円/体力−',0],
+ ['gag','持ちギャグ',topGag(S)?`浸透度 最高${topGag(S).kn}`:'自分だけの武器を作る',0],
+ ['drink','相方と飲む','相方仲+/4万円',0],
+ ['gig',S.fame>=35?'テレビ出演':'営業に行く',S.fame>=18?'お金と知名度+':'知名度18で解放',S.fame<18],
+ ['rest','休む','体力+45',0],
+ ['list','ネタ帳','代表作と年表',0]];
+ if(S.wins)A.splice(1,0,['show',S.show?'冠番組の収録':'冠番組を始める',S.show?`視聴率 ${S.show.r.toFixed(1)}%`:'王者に届いた話',0],['deshi',S.deshi?'弟子の稽古':'弟子をとる',S.deshi?`実力 ${S.deshi.lv}`:'楽屋口に若手がいる',0]);
+ if(no)A.unshift(A.splice(A.findIndex(a=>a[0]=='neta'),1)[0]);
+ const tl=tut(),B=A.filter(a=>OPENAT[a[0]]<=tl);
+ ui(`${statHtml()}<p class="log">${esc(S.log)}</p>${tl<6?`<div class="lesson"><b>養成所の授業 ${tl+1}「${LESSON[tl][0]}」</b><p>${LESSON[tl][1]}</p></div>`:''}<div class="acts">${B.map(a=>`<button data-a="${a[0]}" ${a[3]?'disabled':''}><b>${a[1]}</b><small>${a[2]}</small></button>`).join('')}</div>
+ <p class="small">1ターンは2か月。${S.year==1?'生活費は毎ターン6万円。2年目からは12万円に上がります。':`生活費が毎ターン${living()}万円かかります。`}${S.money<0?'<b class="minus">借金が60万円に達すると引退です。</b>':''}</p>${tl<6?btn('skip','授業を飛ばして全部の行動を使う','sub'):''}`,
+ {skip:()=>{S.skip=true;home()},show:showWork,deshi:deshiWork,live:chooseVenue,neta:chooseTopic,list:book,gag:gagBook,
+ prac:()=>{S.neta.forEach(n=>n.done=cl(n.done+12));done('公園でネタ合わせ','通行人の目が気にならなくなるまで、同じ4分を繰り返した。手持ちのネタの完成度も上がった。',{tech:6,bond:2,hp:-12})},
+ study:()=>done('お笑い研究','先輩の漫才を文字に起こし、笑いが起きた秒数を書き込んだ。',{idea:7,hp:-8}),
+ job:()=>{S.jobs++;done('バイト',pickOne(['深夜の倉庫。段ボールの山に向かって、小声でツッコミの練習をした。','居酒屋のホール。注文を大声で返すたび、発声だけは良くなる。','引っ越しの現場。冷蔵庫を運びながらネタの続きを考えた。']),{money:24,hp:-15})},
+ drink:()=>done('相方と飲む',pickOne(['安い居酒屋で、売れたら何を買うか語り合った。{p}は「湯船」と言った。','ネタの話は一切しなかった。それがよかった。','{p}が、組んだ日のことを細かく覚えていた。']),{bond:13,money:-4,hp:5}),
+ rest:()=>done('休む','一日中寝て、起きて、また寝た。天井の染みに名前をつけた。',{hp:45}),
+ gig:()=>S.fame>=35?tv():done('営業に行く','商業施設の屋上。子どもが一人、最前列で最後まで見てくれた。',{money:12+S.fame*.6+(topGag(S)?.kn||0)*.08,fame:2,tech:2,charm:1,hp:-18})});
+}
+function done(t,x,e){const c=eff(e);S.log=fill(x);ui(`<h2>${t}</h2><p class="lead">${esc(fill(x))}</p>${chips(c)}${btn('n','次へ')}`,{n:next})}
+const mark=(t,i)=>t+i in S.known?['△','○','◎'][S.known[t+i]]:'?';
+let W=null; // 作りかけのネタ
+const picked=()=>W.p.map(l=>`<div class="line b"><span>${TYPES[l[3]]}</span><p>${esc(l[1])}</p></div>`).join('');
+function chooseTopic(){
+ view='make';W??={t:null,p:[],own:null};
+ const back=()=>{if(W.own)W.own=null;else if(W.p.length)W.p.pop();else if(W.t)W.t=null;else{W=null;return home()}chooseTopic()};
+ const add=l=>{W.p.push(l);W.own=null;chooseTopic()};
+ if(!W.t)return ui(`<h2>何のネタにする?</h2><div class="pick two">${Object.keys(TOPICS).map(k=>`<button data-a="t" data-v="${k}"><b>${k}</b><small>相性 ${[0,1,2].map(i=>mark(k,i)).join(' ')}</small></button>`).join('')}</div><p class="small">題材と見せ方には相性があり、一度作ると分かります。記号は左から、しゃべくり、漫才コント、システム。</p>${btn('b','戻る','sub')}`,{t:v=>{W.t=v;chooseTopic()},b:back});
+ const i=W.p.length;
+ if(i<3){const f=TOPICS[W.t][i],o=W.own;
+  if(o)return ui(`<h2>${i+1}つ目のボケを書く</h2><div class="line t"><span>フリ</span><p>${f[0]}</p></div>
+  <label for="ownb">ボケ<input id="ownb" maxlength="40" value="${esc(o.b)}"></label><label for="ownk">ツッコミ<input id="ownk" maxlength="40" value="${esc(o.k)}" placeholder="なんでだよ!"></label>
+  <b>笑いの型</b><div class="pick three">${TYPES.map((t,n)=>`<button data-a="ty" data-v="${n}" class="${o.ty==n?'on':''}" aria-pressed="${o.ty==n}"><b>${t}</b></button>`).join('')}</div><p class="small" id="msg">自作のボケを入れると、完成時に発想が1つにつき1上がります。</p>${btn('ok','このボケで決まり')}${btn('b','用意されたボケから選ぶ','sub')}`,
+  {ty:v=>{o.ty=+v;chooseTopic()},b:back,ok:()=>{if(!o.b.trim()){$('#msg').textContent='ボケのセリフを入れてください。';$('#ownb').focus();return}add([f[0],o.b.trim(),o.k.trim()||'なんでだよ!',o.ty,1])}});
+  return ui(`<h2>${i+1}つ目のボケは?</h2>${i?`<div class="made">${picked()}</div>`:''}<div class="line t"><span>フリ</span><p>${f[0]}</p></div><div class="pick">${f.slice(1).map((l,n)=>`<button data-a="l" data-v="${n+1}"><b>${l[0]}</b>${tut()>2?`<small>${TYPES[l[2]]}</small>`:''}</button>`).join('')}<button data-a="own" class="own"><b>自分でボケを書く</b><small>セリフも型も自由</small></button></div>
+  ${tut()>2?'<p class="small">客の好みは、地下ライブがシュール、劇場と予選がベタ、決勝が勢い。</p>':''}${btn('b','戻る','sub')}`,{l:v=>add([f[0],...f[+v]]),own:()=>{W.own={b:'',k:'',ty:0};chooseTopic()},b:back});
+ }
+ const ty=W.p.map(l=>l[3]);
+ ui(`<h2>「${W.t}」をどう見せる?</h2><div class="made">${picked()}</div><div class="pick">${Object.entries(STYLES).map(([k,d],n)=>`<button data-a="s" data-v="${n}"><b>${k} 相性${mark(W.t,n)}${comp(ty,n)?' 構成ボーナス':''}</b><small>${d}</small></button>`).join('')}</div>${btn('b','戻る','sub')}`,{b:back,s:v=>{
+  const t=W.t,own=W.p.filter(l=>l[4]).length,n=makeNeta(t,+v,W.p),c=eff({idea:3+own,bond:1,hp:-10});W=null;view='stage';S.log=`新ネタ「${t}」が完成。早く舞台で試したい。`;
+  ui(`<h2>新ネタ「${t}」完成</h2><p class="lead">${['型がかみ合わない。でも、捨てるには惜しい一行がある。','手応えはある。あとは舞台で磨くだけだ。','書きながら二人とも笑ってしまった。これはいける。'][FIT[t][n.si]]}</p><div class="nums"><div><span>面白さ</span> <b class="d">${n.q}</b></div><div><span>相性</span> <b class="d">${mark(t,n.si)}</b></div><div><span>構成</span> <b class="d">${n.ok?'◎':'○'}</b></div></div>${chips(c)}${btn('n','次へ')}`,{n:next})}});
+}
+let G=null; // 考え中のギャグ
+const pose=(g,o={})=>scene({bg:'room',short:1,pose:g.po,...o});
+const meterRow=(n,v)=>`<div>${n}<i><b style="width:${v}%"></b></i><em>${Math.round(v)}</em></div>`;
+function gagBook(){
+ view='home';scene({bg:S.fame>=45?'high':'room',short:1});
+ ui(`<h2>持ちギャグ</h2>${S.gags.length?S.gags.map((g,i)=>`<div class="gagc"><p><b>${esc(gn(g))}</b>${g.star?' 代名詞':''}</p><div class="st">${meterRow('磨き',g.lv)}${meterRow('浸透度',g.kn)}${meterRow('飽き',g.ti)}</div><div class="pick two"><button data-a="up" data-v="${i}"><b>磨く</b><small>1ターン使う</small></button><button data-a="del" data-v="${i}"><b>手放す</b><small>枠を空ける</small></button></div></div>`).join(''):'<p class="lead">まだ何もない。飲み会で「なんかやって」と言われるたび、目が泳ぐ。</p>'}
+ <h2>${pname()}の持ちギャグ</h2><div class="gagc"><p><b>${esc(gn(S.pg))}</b>${S.pg.star?' 代名詞':''}</p>${S.bond<50?'<p class="small">相方仲が50になると、舞台で見せてくれます。</p>':`<div class="st">${meterRow('磨き',S.pg.lv)}${meterRow('浸透度',S.pg.kn)}${meterRow('飽き',S.pg.ti)}</div><div class="pick"><button data-a="upp"><b>一緒に磨く</b><small>1ターン使う。相方仲も上がる</small></button></div>`}</div>
+ <p>世間の注目 <b>${S.spot>15?'あなたに集中':S.spot<-15?pname()+'に集中':'二人に均等'}</b></p>
+ <button class="go" data-a="mk" ${S.gags.length>2?'disabled':''}>新しく考える(${S.gags.length}/3)</button>${btn('b','戻る','sub')}
+ <p class="small">漫才の途中とテレビで披露できます。続けて出すと飽きられ、間を空けると戻ります。浸透度が60になると、代名詞になります。どちらか一人だけが目立つと、もう一人の心に影が差します。逆に、ギャグを使わない舞台を続けると漫才魂が育ちます。</p>`,
+ {b:home,upp:()=>{const g=S.pg;g.lv=cl(g.lv+18);pose(g,{who:1});done('相方のギャグを磨く',`{p}が真剣な顔で${gn(g)}を繰り返す。あなたは腹を抱えて、床に転がった。`,{bond:7,hp:-8})},mk:()=>{G={k:0,n:pickOne(GAGS[0].l),po:0};gagMake()},del:(v,b)=>{if(b.dataset?.ok){S.gags.splice(+v,1);save();gagBook()}else{if(b.dataset)b.dataset.ok=1;b.innerHTML='<b>本当に手放す</b><small>元に戻せません</small>'}},
+ up:v=>{const g=S.gags[v];g.lv=cl(g.lv+18);pose(g);done('ギャグを磨く',pickOne([`鏡の前で${gn(g)}を200回。201回目に、角度が決まった。`,`${gn(g)}を{p}に見せ続けた。30回目で、ようやく鼻で笑った。`]),{charm:3,hp:-8})}});
+}
+function gagMake(){
+ view='gag';pose(G);
+ ui(`<h2>新しい持ちギャグ</h2><div class="pick three">${GAGS.map((k,i)=>`<button data-a="k" data-v="${i}" class="${G.k==i?'on':''}" aria-pressed="${G.k==i}"><b>${k.n}</b></button>`).join('')}</div><p class="small">${GAGS[G.k].d}</p>
+ <label for="gname">${['決めゼリフ','何の一発芸?','何のモノマネ?'][G.k]}<input id="gname" maxlength="20" value="${esc(G.n)}"></label>${btn('rnd','別の案を出す','sub')}
+ <b>動き</b><div class="pick two">${POSES.map((t,i)=>`<button data-a="po" data-v="${i}" class="${G.po==i?'on':''}" aria-pressed="${G.po==i}"><b>${t}</b></button>`).join('')}</div>${btn('ok','これを持ちギャグにする')}${btn('b','やめる','sub')}`,
+ {k:v=>{const own=!GAGS[G.k].l.includes(G.n)&&G.n.trim();G.k=+v;if(!own)G.n=pickOne(GAGS[G.k].l);re()},rnd:()=>{G.n=pickOne(GAGS[G.k].l.filter(x=>x!=G.n));re()},po:v=>{G.po=+v;re()},b:()=>{G=null;gagBook()},
+ ok:()=>{const g={...G,n:G.n.trim()||GAGS[G.k].l[0],lv:25,kn:0,ti:0,uses:0};G=null;S.gags.push(g);S.hist.push([S.year,`${gn(g)}が誕生`]);view='stage';pose(g,{pop:esc(g.n),long:1});done('持ちギャグ誕生',`${gn(g)}を{p}に披露した。長い沈黙のあと、「…もう一回やって」と言われた。`,{charm:4,hp:-6})}});
+ function re(){const y=scrollY;gagMake();scrollTo(0,y)}
+}
+const REACT=['…誰か、毛布かけてあげて','それ、隙あらばやるよね','出た!これが見たかった!'];
+const gagBtns=()=>allGags().map((g,i)=>`<button data-a="gag" data-v="${i}" class="own"><b>${g.who?pname()+'の':''}${esc(gn(g))}</b><small>${g.ti<25?'客はまだ飽きていない':g.ti<55?'少し飽きられている':'かなり飽きられている'}</small></button>`).join('');
+const guess=(n,bg)=>Math.round(cl(power([n])+(tasteHit([n],bg)-1)*1.8+chHit([n])-1));
+const netaBtns=bg=>S.neta.map((n,i)=>({n,i})).sort((a,b)=>guess(b.n,bg)-guess(a.n,bg)).map(({n,i})=>`<button data-a="k" data-v="${i}"><b>${label(n)}${n.sig?n.sp>=8?' 十八番':' 代表作':''}</b><small>見込み <strong>${guess(n,bg)}点</strong>${n.done<60?' 練習不足':''}${n.fresh<60?' 飽きられ気味':''}${tut()>2?`<br>型 ${n.lines.map(l=>TYPES[l[3]]).join('、')}`:''}</small></button>`).join('');
+function chooseNeta(head,cb,back,bg){ui(`<h2>${head}</h2>${tut()>2?`<p>今日の客は「${TYPES[TASTE[bg]]}」が好み。</p>`:''}<div class="pick">${netaBtns(bg)}</div><p class="small">演じるほど完成度は上がり、鮮度は落ちます。</p>${back?btn('b','戻る','sub'):''}`,{k:v=>cb([S.neta[v]]),b:back})}
+function chooseVenue(){
+ const v=[['u','地下ライブ','シュール好きの客が数人。チケットノルマ1万円',0],['g','劇場の出番',S.fame<10?'知名度10で解放':'ベタ好きの客。出番料あり',S.fame<10],['s','単独ライブ',S.fame<30?'知名度30で解放':S.solo==S.year?'今年は開催済み':S.neta.length<3?'ネタが3本必要':'自信作3本で勝負。体力を大きく使う',S.fame<30||S.solo==S.year||S.neta.length<3]];
+ ui(`<h2>どの舞台に立つ?</h2><div class="pick">${v.map(x=>`<button data-a="v" data-v="${x[0]}" ${x[3]?'disabled':''}><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>${btn('b','戻る','sub')}`,{b:home,v:k=>{
+ const go=ns=>stage(VENUE[k].bg,VENUE[k].n,ns,sc=>{wear(ns,9);if(k=='s'){S.solo=S.year;S.hist.push([S.year,`単独ライブ開催(${sc}点)`])}const c=liveResult(k,sc);
+  S.log=sc>=70?`${VENUE[k].n}で大ウケ。帰り道、二人とも早口だった。`:sc>=48?`${VENUE[k].n}でそこそこの笑い。直すところは見えた。`:`${VENUE[k].n}でスベった。帰りの電車は無言だった。`;
+  ui(`<h2>${VENUE[k].n}を終えて</h2><div class="nums"><div><span>ウケ</span> <b class="d">${sc}点</b></div></div><p class="lead">${S.log}</p>${chips(c)}${btn('n','次へ')}`,{n:next})});
+ k=='s'?go([...S.neta].sort((a,b)=>value(b)-value(a)).slice(0,3)):chooseNeta('どのネタをかける?',go,chooseVenue,VENUE[k].bg)}});
+}
+/* 舞台:ツッコミ役は間を合わせ、ボケ役は溜めて放つ */
+function stage(bg,name,ns,cb){
+ view='stage';const solo=ns.length>1,bits=solo?ns.map(n=>pickOne(n.lines)):ns[0].lines,sty=i=>(solo?ns[i]:ns[0]).si,hits=[];let i=0,mod=0,used=false;
+ const T=S.role==1?S.me:pname(),B=S.role==0?S.me:pname(),me=S.role==0;
+ const line=(c,t)=>`<div class="line ${c}"><span>${esc(c=='t'?T:B)}</span><p>${esc(t)}</p></div>`;
+ const open=()=>solo||!i?line(...OPEN[sty(i)]((solo?ns[i]:ns[0]).topic)):'';
+ const end=()=>{const sc=Math.round(cl(finalScore(ns,hits,bg)+mod));if(!used)S.craft=cl(S.craft+8);cb(sc)};
+ const auto=()=>{while(hits.length<3)hits.push(autoHit());laugh(Math.round((hits[0]+hits[1]+hits[2])/3));end()};
+ const head=()=>`<h2>${name} ${i+1}/3</h2>`;
+ const w=zoneW(),W2=w*2.3;let c,x,t0,live;
+ const meter=()=>`<div class="meter"><u style="left:${c-W2/2}%;width:${W2}%"></u><u style="left:${c-w/2}%;width:${w}%"></u>${me?'<i></i>':'<s></s>'}</div>`;
+ function ask(){scene({bg,ft:'t'});x=0;t0=0;live=false;
+  if(me){const ty=bits[i][3];c=ty==0?R(36,48):ty==2?R(52,64):R(70,82);
+   ui(`${head()}<div class="talk">${open()}${line('t',bits[i][0])}<div class="line b next"><span>あなた</span><p>${esc(bits[i][1])}</p></div></div>${meter()}<button class="go hold" id="hold">押して溜める、離してボケる</button>${btn('auto','残りはおまかせで演じる','sub')}<p class="small">黄色で指を離すと決まります。ベタは早め、シュールはたっぷり溜めるのがコツ。技術と相方仲で黄色の幅が広がります。</p>`,{auto});
+   const h=$('#hold');
+   const down=e=>{if(live||(e.type=='keydown'&&(e.repeat||!/^( |Enter)$/.test(e.key))))return;e.preventDefault();live=true;scene({bg,fb:'n',arm:0});h.textContent='溜めて…';
+    const off=()=>{for(const k of['pointerup','pointercancel','keyup','blur'])removeEventListener(k,up)},up=()=>{off();if(live&&h.isConnected)judge()};
+    for(const k of['pointerup','pointercancel','keyup','blur'])addEventListener(k,up);
+    const f=$('.meter i'),dur=[1900,2500,1500][ty];
+    const step=t=>{if(!live)return;t0||=t;const p=(t-t0)/dur;x=100*Math.pow(p,1.25);f.style.width=Math.min(x,100)+'%';if(x>=100){off();judge()}else timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)};
+   h.addEventListener('pointerdown',down);h.addEventListener('keydown',down);h.addEventListener('contextmenu',e=>e.preventDefault());
+  }else ui(`${head()}<div class="talk">${open()}${line('t',bits[i][0])}</div>${btn('go','相方のボケを待つ')}${btn('auto','残りはおまかせで演じる','sub')}<p class="small">次の画面で、白い線が黄色に重なった瞬間に「ツッコむ」。技術と相方仲が高いほど、黄色の幅が広がります。</p>`,{go:play,auto})}
+ function play(){scene({bg,fb:'t'});c=R(46,80);live=true;
+  ui(`${head()}<div class="talk">${open()}${line('t',bits[i][0])}${line('b',bits[i][1])}</div>${meter()}${btn('hit','ツッコむ!')}`,{hit:()=>judge()});
+  const m=$('.meter s'),dur=Math.max(1350,2100-S.year*45);
+  const step=t=>{t0||=t+450;x=Math.max(0,(t-t0)/dur*100);m.style.left=Math.min(x,100)+'%';if(x>=100)judge();else timer=requestAnimationFrame(step)};timer=requestAnimationFrame(step)}
+ function judge(){if(!live)return;live=false;cancelAnimationFrame(timer);const d=Math.abs(x-c),h=d<=w/2?2:d<=W2/2?1:0;hits.push(h);laugh(h);
+  scene({bg,face:h==2?'l':h?'n':'s',arm:1,hop:h==2,laugh:h==2,pop:['シーン…','クスクス','ドッ!!'][h]});
+  ui(`<h2>${h==2?(me?'完璧な溜め':'完璧な間'):h?(me?'まずまずの溜め':'まずまずの間'):x<c?(me?'溜めが足りない':'早すぎた'):(me?'溜めすぎた':'遅すぎた')}</h2><div class="talk">${line('t',bits[i][0])}${line('b',bits[i][1])}${line('t',bits[i][2])}${line(...TAGS[sty(i)][i])}</div>${btn('n',i<2?'次のボケへ':'もうええわ。ありがとうございました')}${i==1&&!used&&allGags().length?`<b>ここで持ちギャグを挟む?</b><div class="pick">${gagBtns()}</div>`:''}`,{n:()=>{i++;i<3?ask():end()},gag:v=>{if(used)return;used=true;const g=allGags()[v],gb=!!g.who!=me;playGag(g,bg,gh=>{const o=showGag(g,bg,{under:5,hall:9,tv:22}[bg],gh);mod=o.m;view='stage';
+   ui(`<h2>${['スベった','クスクス','ドッ!!'][o.h]}</h2><div class="talk"><div class="line ${gb?'b':'t'}"><span>${esc(who(g))}</span><p>${esc(gn(g))}</p></div><div class="line ${gb?'t':'b'}"><span>${esc(g.who?S.me:pname())}</span><p>${REACT[o.h]}</p></div>${gagFx(o)}</div>${btn('n','漫才に戻る')}`,{n:()=>{i++;ask()}})})}})}
+ ask();
+}
+function tv(){
+ view='stage';scene({bg:'tv'});if(S.oq.length>=OQ.length)S.oq=[];
+ const qi=pickOne(OQ.map((_,i)=>i).filter(i=>!S.oq.includes(i))),q=OQ[qi],m=Math.floor(Math.random()*3),hint=pickOne(MOOD[m]);S.oq.push(qi);
+ const res=ty=>{const x=Math.random(),h=ty==m?(x<.8?2:1):x<(CHARA[S.ch].ty==ty?.7:.5)?1:0;laugh(h);S.spot=cl(S.spot+h*2,-100,100);scene({bg:'tv',face:['s','n','l'][h],hop:h==2,laugh:h==2,pop:['シーン…','クスクス','ドッ!!'][h]});
+  done('オンエア',['スタジオの空気が止まった。編集で全部カットされていた。','小さな笑い。司会者が拾って、どうにか形になった。','スタジオが揺れた。司会者が手を叩いて笑っている。'][h]+` 今日の客席は「${TYPES[m]}」を待っていた。`,{money:22+S.fame*.4,fame:[-2,3,6][h],charm:[0,2,4][h],hp:-15})};
+ const head=`<h2>テレビ出演</h2><p>司会者が言った。${hint}</p><p class="lead d">${q[0]}</p>`;
+ const main=()=>ui(`${head}<div class="pick">${shuf(q[1].map((a,i)=>[a,i])).map(a=>`<button data-a="o" data-v="${a[1]}"><b>${a[0]}</b></button>`).join('')}<button data-a="own" class="own"><b>自分で答えを書く</b></button>${gagBtns()}</div><p class="small">司会者の一言から、今日の客席の好みを読もう。${allGags().length?'お題を無視して、持ちギャグで押し切ることもできます。':''}</p>`,{o:v=>res(+v),own,gag:v=>{const g=allGags()[v];playGag(g,'tv',gh=>{const o=showGag(g,'tv',22,gh),c=eff({money:22+S.fame*.4,fame:[-3,3,7][o.h],hp:-15});
+  S.log=['お題を無視して持ちギャグ。司会者が水を飲む音だけが聞こえた。','お題を無視して持ちギャグ。「聞いてた?」と司会者が笑った。','お題を無視した持ちギャグで、共演者が椅子から落ちた。'][o.h];ui(`<h2>オンエア</h2><p class="lead">${S.log}</p>${gagFx(o)}${chips(c)}${btn('n','次へ')}`,{n:next})})}});
+ let ty=0,txt='';function own(){ui(`${head}<label for="ans">あなたの答え<input id="ans" maxlength="30" value="${esc(txt)}"></label><b>どう言う?</b><div class="pick three">${TYPES.map((t,n)=>`<button data-a="ty" data-v="${n}" class="${ty==n?'on':''}" aria-pressed="${ty==n}"><b>${t}</b></button>`).join('')}</div><p class="small" id="msg"></p>${btn('ok','答える')}${btn('b','用意された答えから選ぶ','sub')}`,{ty:v=>{txt=$('#ans').value;ty=+v;own()},b:main,ok:()=>{if(!$('#ans').value.trim()){$('#msg').textContent='答えを入れてください。';$('#ans').focus();return}res(ty)}})}
+ main();
+}
+/* ターン進行 */
+function next(){
+ S.money-=living();if(S.fame>25)S.fame=cl(S.fame-1);S.neta.forEach(n=>n.fresh=cl(n.fresh-1));[...S.gags,S.pg].forEach(g=>g.ti=cl(g.ti-8));if(S.show){if(!S.show.done)S.show.r=Math.max(3.2,S.show.r-.35);S.show.done=false}
+ if(S.hp<=0){S.hp=45;S.money-=10;S.hist.push([S.year,'過労で倒れる']);scene({bg:'room',face:'s'});return ui(`<h2>倒れた</h2><p class="lead">楽屋で立てなくなった。点滴を見ながら、{p}が静かに言った。「しばらく俺がボケもツッコミもやるわ」</p>`.replace('{p}',pname())+chips([['money',-10]])+btn('n','次へ'),{n:next2});}
+ next2();
+}
+function next2(){
+ if(S.bond<=0)return ending('split');if(S.money<=-60)return ending('broke');
+ if(S.ps<3&&S.year>=[2,4,6][S.ps]&&Math.random()<.4)return event(PS[S.p].ev[S.ps++]);
+ if(Math.abs(S.spot)>=36){const e=JEALOUS[S.spot>0?0:1];S.spot=0;return event(e)}
+ const ev=EVENTS.map((e,i)=>i).filter(i=>!S.seen.includes(i)&&(!EVENTS[i].c||EVENTS[i].c(S)));
+ if(ev.length&&Math.random()<.42){const i=pickOne(ev);S.seen.push(i);return event(EVENTS[i])}
+ turnEnd();
+}
+function event(e){scene({bg:S.fame>=45?'high':'room',short:1,ft:'t'});
+ ui(`<h2>${e.t}</h2><p class="lead">${esc(fill(e.x))}</p><div class="pick">${e.o.map((o,i)=>`<button data-a="o" data-v="${i}"><b>${o[0]}</b></button>`).join('')}</div>`,{o:v=>{const o=e.o[v],c=eff(o[1]);if(o[3])S.pr++;S.log=fill(o[2]);ui(`<h2>${e.t}</h2><p class="lead">${esc(S.log)}</p>${chips(c)}${btn('n','次へ')}`,{n:()=>S.bond<=0?ending('split'):turnEnd()})}});
+}
+function turnEnd(){if(S.turn==5)return contest();S.turn++;home()}
+function yearEnd(){if(S.deshi&&!S.dd){S.dd=1;return deshiContest()}S.dd=0;if(S.year==1)S.log+='養成所を卒業。ここからは生活費が12万円になる。';S.turn=0;S.year++;if(S.year==11&&!S.ch2){S.year=10;return S.wins?chapter():ending()}if(S.year>15){S.year=15;return ending()}home()}
+function contest(){
+ if(S.ch2)return festival();
+ view='stage';top_();scene({bg:'hall'});
+ if(!S.neta.length){S.hist.push([S.year,'賞レース不参加']);S.log='ネタがなく、賞レースを客席から見た。';return ui(`<h2>第${S.year}回 漫才天下取り</h2><p class="lead">かけるネタが一本もない。予選会場の前を、早足で通り過ぎた。</p>${btn('n','次の年へ')}`,{n:yearEnd})}
+ ui(`<h2>第${S.year}回 漫才天下取り</h2><p class="lead">結成10年までの全コンビが競う、年に一度の賞レース。${S.year==10?'出場できるのは、これが最後です。':S.best>=0?`これまでの最高は「${S.best==6?'優勝':ROUNDS[S.best]}」。`:'初めての予選です。'}</p>${btn('go',S.wins?'連覇に挑む':'予選に挑む')}${S.wins?btn('seat','審査員として参加する','sub')+'<p class="small">王者には厳しい目が向き、優勝するたびに審査の壁が上がります。</p>':''}`,{seat:judgeSeat,go:()=>chooseNeta('予選でかけるネタ',ns=>stage('hall','予選',ns,sc=>{
+  wear(ns,4);const r=roundOf(sc);S.best=Math.max(S.best,r);
+  if(r<5){S.hist.push([S.year,'賞レース '+ROUNDS[r]]);S.log=`賞レースは「${ROUNDS[r]}」。来年のことを、もう考えている。`;const c=eff({fame:[0,1,2,4,7][r],idea:2,bond:r>S.year/2?3:-3});scene({bg:'hall',face:'s'});
+   return ui(`<h2>${ROUNDS[r]}</h2><div class="nums"><div><span>評価</span> <b class="d">${sc}点</b></div><div><span>次の壁</span> <b class="d">${BARS[r]}点</b></div></div><p class="lead">${['名前は呼ばれなかった。貼り紙を三度見た。','一つ勝った。二つ目は遠かった。','知っている顔が減ってきた。自分たちの番号は、そこで途切れた。','客席は笑っていた。審査員のペンは、動かなかった。','あと一歩。決勝進出者の会見を、控室のモニターで見た。'][r]}</p>${chips(c)}${btn('n',S.year<10?'次の年へ':'10年目を終える')}`,{n:yearEnd})}
+  laugh(2);scene({bg:'hall',face:'l',hop:1,laugh:1,pop:'決勝進出'});ui(`<h2>決勝進出</h2><p class="lead">予選の評価は${sc}点。名前が呼ばれた瞬間、{p}があなたの肩をつかんだ。痛いほどだった。</p>`.replace('{p}',pname())+btn('go','決勝の舞台へ'),{go:()=>chooseNeta('決勝でかけるネタ',final,0,'tv')})
+ }),0,'hall')});
+}
+function final(ns){stage('tv','決勝',ns,sc=>{
+ wear(ns,4);const js=JUDGES.map(()=>Math.round(cl(sc*.5+51+R(-2,2),60,99))),tot=js.reduce((a,b)=>a+b),lv=S.wins*4;
+ const rv=shuf(RIVALS).slice(0,4).map(n=>[n,Math.round(R(435,460)+lv)]),all=[[S.combo,tot,1],...rv].sort((a,b)=>b[1]-a[1]||(b[2]?1:-1)),pos=all.findIndex(a=>a[2])+1,win=pos==1;
+ if(win){S.wins++;S.best=6;laugh(2)}S.hist.push([S.year,win?'賞レース 優勝':`賞レース 決勝${pos}位`]);
+ S.log=win?'トロフィーは思ったより重かった。電話が鳴りやまない。':`全国が見た。結果は${pos}位。それでも、街で名前を呼ばれるようになった。`;
+ const c=eff(win?{fame:32,money:300,charm:8,bond:12}:{fame:15-pos,charm:4,idea:2,bond:4});
+ scene({bg:'tv',face:win?'l':'s',hop:win,laugh:win,pop:win?'優勝!!':`${pos}位`});
+ ui(`<h2>審査結果 ${tot}点</h2><div class="jud">${js.map((j,i)=>`<div><b class="d">${j}</b>${JUDGES[i]}</div>`).join('')}</div><div class="rank">${all.map((a,i)=>`<div class="${a[2]?'me':''}"><span>${i+1}位 ${esc(a[0])}</span><span>${a[1]}</span></div>`).join('')}</div><p class="lead">${S.log}</p>${chips(c)}${btn('n',S.year<10?'次の年へ':'10年目を終える')}`,{n:yearEnd})})}
+const histHtml=()=>`<ul class="hist">${S.hist.map(h=>`<li><b>${h[0]}年目</b><span>${esc(h[1])}</span></li>`).join('')}</ul>`;
+function book(){ui(`<h2>ネタ帳</h2>${S.neta.length?`<div class="rank">${S.neta.map((n,i)=>`<div><span>${label(n)}${n.sig?n.sp>=8?' 十八番':` 代表作 ${n.sp}/8回`:''}</span><span>${n.q} / ${n.done} / ${n.fresh}</span></div><div class="made">${n.lines.map(l=>`<p>${TYPES[l[3]]}「${esc(l[1])}」</p>`).join('')}</div>${n.sig?'':btn('sig','代表作にする','sub',i)}`).join('')}</div><details><summary>ことばの説明</summary><p>面白さ:ネタそのものの力。発想、相性、構成で決まる。<br>完成度:演じるか、ネタ合わせで上がる。<br>鮮度:演じるほど下がる。<br>構成:見せ方に合う型の並びでボーナス。<br>漫才魂:ギャグを使わない舞台で育ち、使うと下がる。<br>見込み:今かけた場合の目安。舞台での出来で上下する。</p></details><p class="small">数字は左から面白さ、完成度、鮮度。代表作は1本だけ選べます。鮮度が落ちにくく、演じるほど評価が上がり、8回で「十八番」になります。選び直すと回数は0に戻ります。</p>`:'<p>まだ真っ白です。</p>'}<h2>年表</h2>${histHtml()}${btn('b','戻る')}`,{b:home,sig:v=>{S.neta.forEach((n,i)=>{n.sig=i==v;n.sp=0});save();book()}})}
+function endKind(){
+ if(S.ch2){const a=(S.show?.r||0)>=16,b=S.dw>0;
+  if(a&&b)return['伝説の二人','番組は国民の週末になり、弟子は次の王者になった。教科書に載せたいと言われ、二人は断った。「漫才は、教室で習うもんやない」。養成所の講師の口ぐせだった。','l'];
+  if(a)return['国民的コンビ','週に一度、国中が同じところで笑う。スタジオの隅には、初めてのライブで使った手書きの看板が置いてある。','l'];
+  if(b)return['師匠','弟子の優勝を、二人は楽屋の小さなモニターで見た。自分たちが勝った夜より、少しだけうるさく騒いだ。','l'];
+  return['元王者の日常','テレビの仕事は減った。それでも月に一度、劇場の幕が上がると客は立ち見になる。二人は今日も袖で「緊張するな」と言い合う。','n']}
+ if(S.wins&&S.fame>=75)return['天下人','冠番組の収録前、二人は今もセンターマイクの前で声を合わせる。「どうも」の一言で、国中が笑う準備をする。','l'];
+ if(S.wins)return['賞レース王者','優勝は人生を変えた。でも本当に欲しかったのは、あの夜の「もう一本見たい」という客席の顔だったと、今なら分かる。','l'];
+ if(S.pr>=3&&S.bond>=60)return[...PS[S.p].end.map(fill),'l'];
+ if(!S.usedGag&&S.craft>=90&&S.fame>=35)return['漫才一筋','飛び道具は最後まで使わなかった。センターマイク一本と、二人の声だけ。「あのコンビは、しゃべるだけで面白い」。それが何よりの勲章だった。','l'];
+ if(topGag(S)?.kn>=90&&S.best<5)return['ギャグひとつで生きた人',`漫才を覚えている人は少ない。でも、${gn(topGag(S))}は誰もが知っている。結婚式で、宴会で、教室で、今日も誰かがやっている。`,'l'];
+ if(S.fame>=70)return['無冠の人気者','トロフィーはない。けれど、日曜の昼に家族みんなが笑うとき、テレビにはあなたたちがいる。','l'];
+ if(S.best>=5)return['記憶に残るコンビ','優勝はできなかった。それでも決勝のあの4分間を、今も語る人がいる。後輩たちは、あのネタを教科書と呼ぶ。','l'];
+ if(S.fame>=35)return['劇場の職人','派手ではない。だが、二人が出ると客席の温度が一度上がる。出番表の一番信頼される場所に、いつも名前がある。','n'];
+ if(S.jobs>=14)return['伝説のバイトリーダー','新人教育が面白いと評判になり、本社から講演の依頼が来た。壇上で気づいた。これも、舞台だ。','l'];
+ return['まだ途中','売れなかった、とは言わない。11年目の春、二人はまた公園に集まる。「新しいの、できたんだけど」','n']}
+function ending(k){
+ view='end';const e=k=='split'?['解散',`最後の漫才は、客5人の地下ライブだった。「今までありがとう」と言いかけた${pname()}に、あなたは反射でツッコんだ。その日いちばんの笑いが起きた。`,'s']:k=='broke'?['引退','督促状をネタ帳に挟んだまま、部屋を引き払った。新しい職場の飲み会で、一度だけ漫才の話をした。みんな、よく笑った。','s']:endKind();
+ S.over=e[0];S.hist.push([S.year,e[0]]);save();top_();scene({bg:S.wins?'tv':S.fame>=20?'hall':'under',face:e[2],laugh:e[2]=='l',hop:e[2]=='l'});
+ const sg=topGag(S),tn=S.neta.find(n=>n.sig),best=S.best==6?`優勝${S.wins}回`:S.best<0?'出場なし':ROUNDS[S.best];
+ ui(`<p class="small">${esc(S.combo)}の${S.year}年間</p><h1>${e[0]}</h1><p class="lead">${esc(e[1])}</p>${k||e[0]==PS[S.p].end[0]?'':`<p>${esc(fill(PS[S.p][S.pr>=3?'good':'norm']))}</p>`}<div class="nums"><div><span>知名度</span> <b class="d">${Math.round(S.fame)}</b></div><div><span>舞台</span> <b class="d">${S.lives}回</b></div><div><span>バイト</span> <b class="d">${S.jobs}回</b></div><div><span>賞レース</span> <b class="d">${best}</b></div></div>${sg||tn?`<p class="lead">${sg?`持ちギャグ ${esc(gn(sg))}(浸透度${sg.kn})<br>`:''}${tn?`代表作 ${label(tn)}`:''}</p>`:''}<h2>年表</h2>${histHtml()}${btn('copy','結果をコピー','sub')}${btn('n','もう一度、人生を始める')}`,
+ {n:()=>{D.combo='';title()},copy:async(v,b)=>{const t=`芸人人生「${S.combo}」の結末は【${e[0]}】\n知名度${Math.round(S.fame)}/舞台${S.lives}回/賞レース ${best}${sg?`\n持ちギャグ ${gn(sg)}`:''}`;try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch(x){b.textContent='コピーできませんでした'}}});
+}
+/* ページ更新時に続きから戻す */
+const start=d=>{if(d&&d.D)D={...D,...d.D};if(d&&d.view=='setup'){top_();setup();return}if(d&&d.S&&!d.S.over){S=load()||d.S;if(S.over)title();else if(d.view=='make'&&d.W){W=d.W;top_();scene({bg:'room',short:1});chooseTopic()}else if(d.view=='gag'&&d.G){G=d.G;top_();gagMake()}else home();return}title()};
+window.claude?.hot?.snapshot?.(()=>({S,D,view,W,G}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
